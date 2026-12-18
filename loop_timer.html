@@ -1,0 +1,3190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loop Timer</title>
+  <style>
+    /* =========================================================================
+       Design Tokens (Light & Dark Mode) & Base Reset
+       ========================================================================= */
+    :root {
+      --bg: #f4f5f7;
+      --card-bg: #ffffff;
+      --card-border: #e5e7eb;
+      --card-shadow: 0 6px 24px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-subtle: #94a3b8;
+      --surface: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --input-bg: #f8fafc;
+      --input-focus-bg: #ffffff;
+
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --primary-active: #020617;
+      --primary-text: #ffffff;
+
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --emerald: #059669;
+      --emerald-bg: #d1fae5;
+      --emerald-text: #065f46;
+
+      --red: #dc2626;
+      --red-dark: #b91c1c;
+      --red-bg: #fee2e2;
+      --overtime-bg: #fef2f2;
+      --overtime-border: #fecaca;
+      --overtime-track: #fecaca;
+
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+
+      --neutral: #475569;
+      --neutral-bg: #e2e8f0;
+
+      --note-bg: rgba(15, 23, 42, 0.035);
+      --tick-color: rgba(255, 255, 255, 0.85);
+      --kbd-primary-bg: rgba(255, 255, 255, 0.16);
+      --kbd-primary-text: rgba(255, 255, 255, 0.92);
+      --kbd-sec-bg: rgba(15, 23, 42, 0.07);
+
+      --accent: #4f46e5;
+      --radius-card: 16px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --transition: 0.2s ease;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --card-bg: #111827;
+      --card-border: #1f2937;
+      --card-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --surface: #1e293b;
+      --surface-hover: #334155;
+      --input-bg: #0f172a;
+      --input-focus-bg: #1e293b;
+
+      --primary: #f8fafc;
+      --primary-hover: #e2e8f0;
+      --primary-active: #cbd5e1;
+      --primary-text: #0f172a;
+
+      --green: #4ade80;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --emerald: #059669;
+      --emerald-bg: rgba(16, 185, 129, 0.18);
+      --emerald-text: #34d399;
+
+      --red: #ef4444;
+      --red-dark: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.18);
+      --overtime-bg: #261417;
+      --overtime-border: #7f1d1d;
+      --overtime-track: rgba(239, 68, 68, 0.25);
+
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.18);
+
+      --neutral: #cbd5e1;
+      --neutral-bg: #334155;
+
+      --note-bg: rgba(255, 255, 255, 0.045);
+      --tick-color: rgba(17, 24, 39, 0.9);
+      --kbd-primary-bg: rgba(15, 23, 42, 0.14);
+      --kbd-primary-text: rgba(15, 23, 42, 0.88);
+      --kbd-sec-bg: rgba(255, 255, 255, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.45;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 12px 36px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       Shell & Cards
+       ========================================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      width: 100%;
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .card-body {
+      padding: 22px 20px;
+    }
+
+    .accent-strip {
+      height: 4px;
+      width: 100%;
+      background-color: var(--accent);
+      transition: background-color var(--transition);
+    }
+
+    .card.is-overtime {
+      background-color: var(--overtime-bg);
+      border-color: var(--overtime-border);
+    }
+
+    .card.is-overtime .accent-strip {
+      background-color: var(--red);
+    }
+
+    .card.is-set-break .accent-strip {
+      background-color: var(--emerald);
+    }
+
+    /* =========================================================================
+       Top Bars, Typography & Badges
+       ========================================================================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .top-bar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text-main);
+    }
+
+    .app-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .section-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .color-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .color-dot-sm {
+      width: 8px;
+      height: 8px;
+    }
+
+    .tone-positive { color: var(--green); }
+    .tone-negative { color: var(--red-dark); }
+    .tone-neutral  { color: var(--neutral); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .pill-neutral  { background-color: var(--surface); color: var(--neutral); }
+    .pill-positive { background-color: var(--green-bg); color: var(--green); }
+    .pill-negative { background-color: var(--red-bg); color: var(--red-dark); }
+    .pill-emerald  { background-color: var(--emerald-bg); color: var(--emerald-text); }
+    .pill-skipped  { background-color: var(--surface); color: var(--text-muted); font-weight: 500; }
+
+    /* =========================================================================
+       Buttons & Inputs
+       ========================================================================= */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background-color: var(--surface);
+      color: var(--text-main);
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      font-family: inherit;
+      font-size: 0.875rem;
+      color: var(--text-main);
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      min-width: 0;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      background-color: var(--input-focus-bg);
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    input[type="number"] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dur-input {
+      width: 48px;
+      text-align: center;
+      padding: 7px 3px !important;
+      font-size: 0.84rem !important;
+      -moz-appearance: textfield;
+    }
+
+    .dur-input::-webkit-outer-spin-button,
+    .dur-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--primary-text);
+      background-color: var(--primary);
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover:not(:disabled) { background-color: var(--primary-hover); }
+    .btn-primary:active:not(:disabled) { background-color: var(--primary-active); }
+
+    .btn-emerald {
+      background-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover:not(:disabled) { background-color: #047857; }
+    .btn-emerald:active:not(:disabled) { background-color: #065f46; }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 9px 10px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-main);
+      background-color: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover:not(:disabled) { background-color: var(--surface-hover); }
+
+    .btn-secondary.is-confirming {
+      background-color: var(--red-bg);
+      border-color: var(--overtime-border);
+      color: var(--red-dark);
+      font-weight: 600;
+    }
+
+    .kbd-pill {
+      font-size: 0.66rem;
+      font-weight: 500;
+      padding: 2px 5px;
+      border-radius: 4px;
+      line-height: 1.2;
+      background-color: var(--kbd-sec-bg);
+      color: var(--text-muted);
+    }
+
+    .btn-primary .kbd-pill {
+      background-color: var(--kbd-primary-bg);
+      color: var(--kbd-primary-text);
+    }
+
+    .btn-emerald .kbd-pill {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    /* =========================================================================
+       1. Setup View
+       ========================================================================= */
+    .preset-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background-color: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 5px 12px;
+    }
+
+    .preset-btn:hover {
+      background-color: var(--surface-hover);
+      color: var(--text-main);
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 7px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+    }
+
+    .task-color-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .task-color-btn:hover { background-color: var(--surface); }
+    .task-color-btn .color-dot { width: 12px; height: 12px; }
+
+    .task-name-input {
+      flex: 1 1 90px;
+      padding: 7px 8px !important;
+      font-size: 0.85rem !important;
+    }
+
+    .task-dur-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .dur-unit {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-right: 2px;
+      user-select: none;
+    }
+
+    .task-row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      flex-shrink: 0;
+    }
+
+    .row-action-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .row-action-btn:hover:not(:disabled) {
+      background-color: var(--surface);
+      color: var(--text-main);
+    }
+
+    .row-action-btn.remove-btn:hover:not(:disabled) {
+      background-color: var(--red-bg);
+      color: var(--red-dark);
+    }
+
+    .btn-add-task {
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: 1px dashed var(--card-border);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .btn-add-task:hover {
+      border-color: var(--text-muted);
+      color: var(--text-main);
+      background-color: var(--input-bg);
+    }
+
+    .loop-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+
+    .loop-grid input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+    }
+
+    .target-summary-bar {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background-color: var(--surface);
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .target-summary-bar strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 16px;
+      padding: 12px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+    }
+
+    .option-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .option-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .option-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .option-title {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .option-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .error-banner {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--red-dark);
+      background-color: var(--red-bg);
+      border: 1px solid var(--overtime-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    /* =========================================================================
+       2. Active Timer View
+       ========================================================================= */
+    .progress-wrap {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      background-color: var(--surface-hover);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      transition: background-color var(--transition);
+    }
+
+    .card.is-overtime .progress-wrap {
+      background-color: var(--overtime-track);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease, background-color var(--transition);
+    }
+
+    .card.is-overtime .progress-fill {
+      background-color: var(--red);
+    }
+
+    .progress-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background-color: var(--tick-color);
+      pointer-events: none;
+      transform: translateX(-1px);
+    }
+
+    .active-task-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .active-task-title-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+
+    .active-task-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .active-task-meta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .note-callout {
+      background-color: var(--note-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      margin: 0 auto 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      word-break: break-word;
+    }
+
+    .note-callout strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .countdown-display {
+      text-align: center;
+      font-size: clamp(3.4rem, 15vw, 4.9rem);
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0 4px;
+      transition: color var(--transition);
+    }
+
+    .card.is-overtime .countdown-display {
+      color: var(--red);
+    }
+
+    .status-caption {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      min-height: 18px;
+    }
+
+    .status-caption.is-paused { color: var(--amber); }
+    .status-caption.is-overtime { color: var(--red); }
+
+    .handoff-wrap {
+      margin-bottom: 10px;
+    }
+
+    .handoff-input {
+      width: 100%;
+      font-size: 0.83rem !important;
+      padding: 8px 11px !important;
+    }
+
+    .up-next-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      min-height: 20px;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .secondary-controls-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .secondary-controls-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       3. Between-Sets Checkpoint View
+       ========================================================================= */
+    .break-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin: 6px 0 18px;
+    }
+
+    .check-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: var(--emerald-bg);
+      color: var(--emerald-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .break-heading {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .break-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      max-width: 340px;
+    }
+
+    .break-elapsed-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .break-elapsed-pill {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background-color: var(--surface);
+      border: 1px solid var(--card-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .next-set-box {
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .next-set-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .next-set-task {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .next-set-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      word-break: break-word;
+    }
+
+    /* =========================================================================
+       Stat Grids (Between-Sets & Summary)
+       ========================================================================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background-color: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 11px 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-sub {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       History & Breakdown Lists
+       ========================================================================= */
+    .live-history-section {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .history-list {
+      max-height: 200px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 2px;
+    }
+
+    .summary-history-list {
+      max-height: 250px;
+    }
+
+    .set-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 6px 0 2px;
+    }
+
+    .set-divider:first-child { margin-top: 0; }
+
+    .set-divider::before,
+    .set-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: var(--card-border);
+    }
+
+    .history-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--input-bg);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      font-size: 0.81rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-tag {
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+      min-width: 34px;
+    }
+
+    .history-task {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .history-task-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-actual {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .history-badge {
+      min-width: 60px;
+      text-align: center;
+      font-size: 0.71rem;
+      padding: 2px 7px;
+    }
+
+    .rest-total-line {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: -6px 0 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breakdown-section {
+      margin-bottom: 18px;
+    }
+
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .breakdown-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.81rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breakdown-left { min-width: 0; }
+
+    .breakdown-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .breakdown-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .breakdown-count {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding-left: 16px;
+      margin-top: 1px;
+    }
+
+    .breakdown-time {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .summary-log-section {
+      margin-bottom: 18px;
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       Responsive Adjustments (down to 340px narrow window)
+       ========================================================================= */
+    @media (max-width: 440px) {
+      .card-body { padding: 18px 14px; }
+
+      .task-row { flex-wrap: wrap; gap: 6px; }
+      .task-name-input { flex: 1 1 calc(100% - 34px); }
+      .task-dur-group { margin-left: 29px; }
+      .task-row-actions { margin-left: auto; }
+
+      .secondary-controls-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .btn-secondary .kbd-pill {
+        display: none;
+      }
+    }
+
+    @media (max-width: 360px) {
+      body { padding: 12px 8px 24px; }
+      .card-body { padding: 16px 12px; }
+      .top-bar { gap: 4px; }
+      .pill { font-size: 0.7rem; padding: 3px 7px; }
+      .btn-primary .kbd-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ===================================================================
+         1. SETUP VIEW
+         =================================================================== -->
+    <section id="view-setup" class="card" aria-label="Timer Setup">
+      <div class="accent-strip" aria-hidden="true"></div>
+      <div class="card-body">
+        <div class="top-bar">
+          <div>
+            <h1 class="app-title">Loop Timer</h1>
+            <p class="app-subtitle">Rotating task &amp; focus countdown</p>
+          </div>
+          <div class="top-bar-actions">
+            <button type="button" class="icon-btn js-theme-toggle" title="Switch to dark mode" aria-label="Switch to dark mode"></button>
+          </div>
+        </div>
+
+        <div class="preset-row" aria-label="Quick presets">
+          <button type="button" class="preset-btn" data-preset="single">Single</button>
+          <button type="button" class="preset-btn" data-preset="ab">A / B Switch</button>
+          <button type="button" class="preset-btn" data-preset="focus">Focus / Break</button>
+        </div>
+
+        <form id="setup-form" novalidate>
+          <div class="section-label">Tasks</div>
+          <div id="task-list" class="task-list"></div>
+          <button type="button" id="btn-add-task" class="btn-add-task">+ Add Task</button>
+
+          <div class="loop-grid">
+            <div>
+              <label id="label-cycles" class="field-label" for="input-cycles">Cycles per set</label>
+              <input type="number" id="input-cycles" min="1" max="999" step="1" value="3" inputmode="numeric">
+            </div>
+            <div>
+              <label class="field-label" for="input-sets">Sets</label>
+              <input type="number" id="input-sets" min="1" max="999" step="1" value="2" inputmode="numeric">
+            </div>
+          </div>
+
+          <div id="target-summary-bar" class="target-summary-bar"></div>
+
+          <div class="options-list">
+            <label class="option-row" for="opt-pause-sets">
+              <input type="checkbox" id="opt-pause-sets" checked>
+              <span class="option-text">
+                <span class="option-title">Pause between sets</span>
+                <span class="option-hint">Wait for &ldquo;Begin New Set&rdquo;</span>
+              </span>
+            </label>
+            <label class="option-row" for="opt-sound">
+              <input type="checkbox" id="opt-sound" checked>
+              <span class="option-text">
+                <span class="option-title">Play sound cues</span>
+                <span class="option-hint">Chime at 00:00 and set end</span>
+              </span>
+            </label>
+            <label class="option-row" for="opt-overtime-chime">
+              <input type="checkbox" id="opt-overtime-chime">
+              <span class="option-text">
+                <span class="option-title">Overtime chime every minute</span>
+                <span class="option-hint">Gentle reminder past 00:00</span>
+              </span>
+            </label>
+          </div>
+
+          <div id="setup-error" class="error-banner hidden" role="alert"></div>
+
+          <button type="submit" id="btn-start" class="btn-primary">Start Session</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         2. ACTIVE TIMER VIEW (running & paused)
+         =================================================================== -->
+    <section id="view-timer" class="card hidden" aria-label="Active Timer">
+      <div class="accent-strip" aria-hidden="true"></div>
+      <div class="card-body">
+        <div class="top-bar">
+          <span id="timer-progress-pill" class="pill pill-neutral">Set 1 / 2 · Cycle 1 / 3</span>
+          <div class="top-bar-actions">
+            <span id="live-balance-pill" class="pill pill-neutral">00:00</span>
+            <button type="button" class="icon-btn js-mute-toggle" title="Mute sound" aria-label="Mute sound"></button>
+            <button type="button" class="icon-btn js-theme-toggle" title="Switch to dark mode" aria-label="Switch to dark mode"></button>
+          </div>
+        </div>
+
+        <div id="progress-wrap" class="progress-wrap" aria-hidden="true">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div class="active-task-header">
+          <div class="active-task-title-row">
+            <span id="active-task-dot" class="color-dot"></span>
+            <h2 id="active-task-name" class="active-task-name">Task A</h2>
+          </div>
+          <div class="active-task-meta">
+            <span id="active-step-indicator">Step 1 of 2</span>
+            <span id="active-step-sep" aria-hidden="true">·</span>
+            <span id="active-target-badge">Target 01:00</span>
+          </div>
+        </div>
+
+        <div id="last-note-callout" class="note-callout hidden">
+          <strong>Last time: </strong><span id="last-note-text"></span>
+        </div>
+
+        <div id="countdown-display" class="countdown-display" aria-live="off">01:00</div>
+        <div id="status-caption" class="status-caption">Running</div>
+
+        <div id="handoff-wrap" class="handoff-wrap hidden">
+          <input
+            type="text"
+            id="input-handoff"
+            class="handoff-input"
+            maxlength="160"
+            placeholder="Note for next time (optional)…"
+            aria-label="Note for next time"
+          >
+        </div>
+
+        <div id="up-next-line" class="up-next-line"></div>
+
+        <div class="controls-stack">
+          <button type="button" id="btn-next" class="btn-primary">
+            <span id="btn-next-label">Next</span>
+            <span id="btn-next-kbd" class="kbd-pill">Space / Enter</span>
+          </button>
+          <div class="secondary-controls-4">
+            <button type="button" id="btn-pause" class="btn-secondary">
+              <span id="btn-pause-label">Pause</span>
+              <span id="btn-pause-kbd" class="kbd-pill">P</span>
+            </button>
+            <button type="button" id="btn-skip" class="btn-secondary">
+              <span>Skip</span>
+              <span class="kbd-pill">S</span>
+            </button>
+            <button type="button" id="btn-undo" class="btn-secondary" disabled>
+              <span>Undo</span>
+              <span class="kbd-pill">Z</span>
+            </button>
+            <button type="button" id="btn-end" class="btn-secondary">End</button>
+          </div>
+        </div>
+
+        <div id="live-history-section" class="live-history-section hidden">
+          <div class="history-header">
+            <span class="section-label" style="margin-bottom:0;">Completed Steps</span>
+            <span id="live-history-count" class="stat-sub" style="margin-top:0;">0</span>
+          </div>
+          <div id="live-history-list" class="history-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. BETWEEN-SETS CHECKPOINT VIEW
+         =================================================================== -->
+    <section id="view-set-break" class="card is-set-break hidden" aria-label="Set Complete">
+      <div class="accent-strip" aria-hidden="true"></div>
+      <div class="card-body">
+        <div class="top-bar">
+          <span id="break-badge" class="pill pill-emerald">Set 1 of 2 Complete</span>
+          <div class="top-bar-actions">
+            <button type="button" class="icon-btn js-mute-toggle" title="Mute sound" aria-label="Mute sound"></button>
+            <button type="button" class="icon-btn js-theme-toggle" title="Switch to dark mode" aria-label="Switch to dark mode"></button>
+          </div>
+        </div>
+
+        <div class="break-hero">
+          <div class="check-circle" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <h2 id="break-heading" class="break-heading">Set 1 Complete</h2>
+          <p class="break-subtitle">Timer is stopped. Start the next set whenever you&rsquo;re ready.</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Set Time</div>
+            <div id="break-set-time" class="stat-value">00:00 / 00:00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Set Balance</div>
+            <div id="break-set-balance" class="stat-value tone-neutral">00:00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Overall Balance</div>
+            <div id="break-overall-balance" class="stat-value tone-neutral">00:00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Progress</div>
+            <div id="break-progress-sets" class="stat-value">1 of 2 sets</div>
+            <div id="break-progress-steps" class="stat-sub">6 / 12 steps</div>
+          </div>
+        </div>
+
+        <div class="break-elapsed-wrap">
+          <span id="break-elapsed-pill" class="break-elapsed-pill">Break elapsed: 00:00 · not counted</span>
+        </div>
+
+        <div class="next-set-box">
+          <div id="next-set-label" class="next-set-label">Next up: Set 2 of 2</div>
+          <div id="next-set-task" class="next-set-task"></div>
+          <div id="next-set-note" class="next-set-note hidden"></div>
+        </div>
+
+        <div class="controls-stack">
+          <button type="button" id="btn-begin-set" class="btn-primary btn-emerald">
+            <span>Begin New Set</span>
+            <span class="kbd-pill">Space / Enter</span>
+          </button>
+          <div class="secondary-controls-2">
+            <button type="button" id="btn-break-undo" class="btn-secondary">
+              <span>Undo Last Step</span>
+              <span class="kbd-pill">Z</span>
+            </button>
+            <button type="button" id="btn-break-end" class="btn-secondary">End Session</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         4. SUMMARY VIEW
+         =================================================================== -->
+    <section id="view-summary" class="card hidden" aria-label="Session Summary">
+      <div class="accent-strip" aria-hidden="true"></div>
+      <div class="card-body">
+        <div class="top-bar">
+          <h2 id="summary-title" class="app-title">Session Complete</h2>
+          <div class="top-bar-actions">
+            <button type="button" class="icon-btn js-theme-toggle" title="Switch to dark mode" aria-label="Switch to dark mode"></button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Total Actual</div>
+            <div id="stat-actual" class="stat-value">00:00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Total Target</div>
+            <div id="stat-target" class="stat-value">00:00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Net Balance</div>
+            <div id="stat-balance" class="stat-value tone-neutral">00:00</div>
+            <div id="stat-balance-sub" class="stat-sub">on target</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Steps Done</div>
+            <div id="stat-steps" class="stat-value">0 / 0</div>
+          </div>
+        </div>
+
+        <div id="rest-total-line" class="rest-total-line hidden"></div>
+
+        <div id="breakdown-section" class="breakdown-section hidden">
+          <div class="section-label">By Task</div>
+          <div id="breakdown-list" class="breakdown-list"></div>
+        </div>
+
+        <div class="summary-log-section">
+          <div class="section-label">Session Log</div>
+          <div id="summary-history-list" class="history-list summary-history-list"></div>
+        </div>
+
+        <div class="summary-actions">
+          <button type="button" id="btn-restart" class="btn-primary">Start Again</button>
+          <div class="secondary-controls-2">
+            <button type="button" id="btn-settings" class="btn-secondary">Change Settings</button>
+            <button type="button" id="btn-copy" class="btn-secondary">Copy Summary</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         Constants & Accessible Palette
+         ===================================================================== */
+      const STORAGE_KEY = 'loop_timer_config_v1';
+      const PALETTE = [
+        '#4f46e5', // Indigo
+        '#0d9488', // Teal
+        '#d97706', // Amber
+        '#e11d48', // Rose
+        '#7c3aed', // Violet
+        '#0284c7'  // Sky
+      ];
+      const TASK_BEEP_FREQS = [587, 659, 523, 740, 494, 698];
+      const ADVANCE_DEBOUNCE_MS = 250;
+      const BREAK_DEBOUNCE_MS = 600;
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      /* =====================================================================
+         DOM References
+         ===================================================================== */
+      const viewSetup = document.getElementById('view-setup');
+      const viewTimer = document.getElementById('view-timer');
+      const viewSetBreak = document.getElementById('view-set-break');
+      const viewSummary = document.getElementById('view-summary');
+
+      const themeToggleBtns = document.querySelectorAll('.js-theme-toggle');
+      const muteToggleBtns = document.querySelectorAll('.js-mute-toggle');
+
+      // Setup
+      const setupForm = document.getElementById('setup-form');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+      const taskListEl = document.getElementById('task-list');
+      const btnAddTask = document.getElementById('btn-add-task');
+      const labelCycles = document.getElementById('label-cycles');
+      const inputCycles = document.getElementById('input-cycles');
+      const inputSets = document.getElementById('input-sets');
+      const targetSummaryBar = document.getElementById('target-summary-bar');
+      const optPauseSets = document.getElementById('opt-pause-sets');
+      const optSound = document.getElementById('opt-sound');
+      const optOvertimeChime = document.getElementById('opt-overtime-chime');
+      const setupError = document.getElementById('setup-error');
+
+      // Timer
+      const timerProgressPill = document.getElementById('timer-progress-pill');
+      const liveBalancePill = document.getElementById('live-balance-pill');
+      const progressWrap = document.getElementById('progress-wrap');
+      const progressFill = document.getElementById('progress-fill');
+      const activeTaskDot = document.getElementById('active-task-dot');
+      const activeTaskName = document.getElementById('active-task-name');
+      const activeStepIndicator = document.getElementById('active-step-indicator');
+      const activeStepSep = document.getElementById('active-step-sep');
+      const activeTargetBadge = document.getElementById('active-target-badge');
+      const lastNoteCallout = document.getElementById('last-note-callout');
+      const lastNoteText = document.getElementById('last-note-text');
+      const countdownDisplay = document.getElementById('countdown-display');
+      const statusCaption = document.getElementById('status-caption');
+      const handoffWrap = document.getElementById('handoff-wrap');
+      const inputHandoff = document.getElementById('input-handoff');
+      const upNextLine = document.getElementById('up-next-line');
+      const btnNext = document.getElementById('btn-next');
+      const btnNextLabel = document.getElementById('btn-next-label');
+      const btnNextKbd = document.getElementById('btn-next-kbd');
+      const btnPause = document.getElementById('btn-pause');
+      const btnPauseLabel = document.getElementById('btn-pause-label');
+      const btnPauseKbd = document.getElementById('btn-pause-kbd');
+      const btnSkip = document.getElementById('btn-skip');
+      const btnUndo = document.getElementById('btn-undo');
+      const btnEnd = document.getElementById('btn-end');
+      const liveHistorySection = document.getElementById('live-history-section');
+      const liveHistoryCount = document.getElementById('live-history-count');
+      const liveHistoryList = document.getElementById('live-history-list');
+
+      // Between Sets
+      const breakBadge = document.getElementById('break-badge');
+      const breakHeading = document.getElementById('break-heading');
+      const breakSetTime = document.getElementById('break-set-time');
+      const breakSetBalance = document.getElementById('break-set-balance');
+      const breakOverallBalance = document.getElementById('break-overall-balance');
+      const breakProgressSets = document.getElementById('break-progress-sets');
+      const breakProgressSteps = document.getElementById('break-progress-steps');
+      const breakElapsedPill = document.getElementById('break-elapsed-pill');
+      const nextSetLabel = document.getElementById('next-set-label');
+      const nextSetTask = document.getElementById('next-set-task');
+      const nextSetNote = document.getElementById('next-set-note');
+      const btnBeginSet = document.getElementById('btn-begin-set');
+      const btnBreakUndo = document.getElementById('btn-break-undo');
+      const btnBreakEnd = document.getElementById('btn-break-end');
+
+      // Summary
+      const summaryTitle = document.getElementById('summary-title');
+      const statActual = document.getElementById('stat-actual');
+      const statTarget = document.getElementById('stat-target');
+      const statBalance = document.getElementById('stat-balance');
+      const statBalanceSub = document.getElementById('stat-balance-sub');
+      const statSteps = document.getElementById('stat-steps');
+      const restTotalLine = document.getElementById('rest-total-line');
+      const breakdownSection = document.getElementById('breakdown-section');
+      const breakdownList = document.getElementById('breakdown-list');
+      const summaryHistoryList = document.getElementById('summary-history-list');
+      const btnRestart = document.getElementById('btn-restart');
+      const btnSettings = document.getElementById('btn-settings');
+      const btnCopy = document.getElementById('btn-copy');
+
+      /* =====================================================================
+         Application State Machine
+         ===================================================================== */
+      let nextTaskIdCounter = 1;
+
+      const state = {
+        // 'setup' | 'running' | 'paused' | 'between_sets' | 'summary'
+        phase: 'setup',
+        theme: 'light',
+
+        // Persisted editable setup
+        draftTasks: [], // { id, name, minutes, seconds, colorIndex }
+        cyclesPerSet: 3,
+        totalSets: 2,
+        pauseBetweenSets: true,
+        soundEnabled: true,
+        overtimeReminder: false,
+
+        // Active session snapshot
+        sessionTasks: [], // { id, name, color, targetSec }
+        schedule: [],     // { index, setNumber, cycleNumber, taskIndex, taskId, taskName, taskColor, targetSec }
+        currentStepIndex: 0,
+        history: [],      // { index, setNumber, cycleNumber, taskIndex, taskId, taskName, taskColor, targetSec, actualSec, deltaSec, skipped, elapsedMs, previousNote, savedNote }
+        notes: new Map(), // taskId -> string
+        completedNormally: false,
+
+        // Active step timing
+        stepElapsedBeforePauseMs: 0,
+        stepRunStartMs: 0,
+        beepPlayedForStep: false,
+        lastOvertimeChimeMin: 0,
+        timerIntervalId: null,
+
+        // Between-sets timing
+        completedSetNumber: 0,
+        breakStartMs: 0,
+        breakEnteredAtMs: 0,
+        breakIntervalId: null,
+        totalBreakSec: 0,
+
+        // Guards & UI
+        lastActionAtMs: 0,
+        endConfirmTimerId: null,
+        isEndConfirming: false,
+        copyResetTimerId: null
+      };
+
+      /* =====================================================================
+         Safe Inline SVG Helpers (Zero innerHTML)
+         ===================================================================== */
+      function clearNode(el) {
+        while (el.firstChild) {
+          el.removeChild(el.firstChild);
+        }
+      }
+
+      function createSvgIcon(size, paths) {
+        const svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('width', String(size));
+        svg.setAttribute('height', String(size));
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        paths.forEach((def) => {
+          const el = document.createElementNS(SVG_NS, def.tag);
+          Object.keys(def.attrs).forEach((k) => el.setAttribute(k, def.attrs[k]));
+          svg.appendChild(el);
+        });
+        return svg;
+      }
+
+      function buildSunIcon() {
+        return createSvgIcon(17, [
+          { tag: 'circle', attrs: { cx: '12', cy: '12', r: '4' } },
+          { tag: 'path', attrs: { d: 'M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41' } }
+        ]);
+      }
+
+      function buildMoonIcon() {
+        return createSvgIcon(17, [
+          { tag: 'path', attrs: { d: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z' } }
+        ]);
+      }
+
+      function buildSoundOnIcon() {
+        return createSvgIcon(17, [
+          { tag: 'polygon', attrs: { points: '11 5 6 9 2 9 2 15 6 15 11 19 11 5' } },
+          { tag: 'path', attrs: { d: 'M15.54 8.46a5 5 0 0 1 0 7.07' } },
+          { tag: 'path', attrs: { d: 'M19.07 4.93a10 10 0 0 1 0 14.14' } }
+        ]);
+      }
+
+      function buildSoundOffIcon() {
+        return createSvgIcon(17, [
+          { tag: 'polygon', attrs: { points: '11 5 6 9 2 9 2 15 6 15 11 19 11 5' } },
+          { tag: 'line', attrs: { x1: '23', y1: '9', x2: '17', y2: '15' } },
+          { tag: 'line', attrs: { x1: '17', y1: '9', x2: '23', y2: '15' } }
+        ]);
+      }
+
+      function createDot(color, small) {
+        const dot = document.createElement('span');
+        dot.className = small ? 'color-dot color-dot-sm' : 'color-dot';
+        dot.style.backgroundColor = color;
+        return dot;
+      }
+
+      /* =====================================================================
+         Safe localStorage Persistence
+         ===================================================================== */
+      function saveConfig() {
+        try {
+          const payload = {
+            tasks: state.draftTasks.map((t) => ({
+              name: t.name,
+              minutes: t.minutes,
+              seconds: t.seconds,
+              colorIndex: t.colorIndex
+            })),
+            cyclesPerSet: inputCycles.value,
+            sets: inputSets.value,
+            pauseBetweenSets: optPauseSets.checked,
+            soundEnabled: state.soundEnabled,
+            overtimeReminder: optOvertimeChime.checked,
+            theme: state.theme
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {
+          // Silently ignore inside sandboxed iframes or restricted environments
+        }
+      }
+
+      function loadConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (!data || !Array.isArray(data.tasks) || data.tasks.length === 0) return false;
+
+          state.draftTasks = data.tasks.map((t, idx) => ({
+            id: 'task-' + (nextTaskIdCounter++),
+            name: typeof t.name === 'string' ? t.name : ('Task ' + (idx + 1)),
+            minutes: t.minutes !== undefined ? String(t.minutes) : '1',
+            seconds: t.seconds !== undefined ? String(t.seconds) : '0',
+            colorIndex: Number.isInteger(t.colorIndex) && t.colorIndex >= 0
+              ? t.colorIndex % PALETTE.length
+              : idx % PALETTE.length
+          }));
+
+          if (data.cyclesPerSet !== undefined) inputCycles.value = String(data.cyclesPerSet);
+          if (data.sets !== undefined) inputSets.value = String(data.sets);
+          if (typeof data.pauseBetweenSets === 'boolean') optPauseSets.checked = data.pauseBetweenSets;
+          if (typeof data.soundEnabled === 'boolean') {
+            state.soundEnabled = data.soundEnabled;
+            optSound.checked = data.soundEnabled;
+          }
+          if (typeof data.overtimeReminder === 'boolean') optOvertimeChime.checked = data.overtimeReminder;
+          if (data.theme === 'dark' || data.theme === 'light') {
+            state.theme = data.theme;
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      /* =====================================================================
+         Theme & Mute UI
+         ===================================================================== */
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const isDark = state.theme === 'dark';
+        const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+        themeToggleBtns.forEach((btn) => {
+          clearNode(btn);
+          btn.appendChild(isDark ? buildSunIcon() : buildMoonIcon());
+          btn.title = label;
+          btn.setAttribute('aria-label', label);
+        });
+      }
+
+      function toggleTheme() {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        saveConfig();
+      }
+
+      function updateMuteUI() {
+        const label = state.soundEnabled ? 'Mute sound' : 'Unmute sound';
+        muteToggleBtns.forEach((btn) => {
+          clearNode(btn);
+          btn.appendChild(state.soundEnabled ? buildSoundOnIcon() : buildSoundOffIcon());
+          btn.title = label;
+          btn.setAttribute('aria-label', label);
+        });
+      }
+
+      function toggleMute() {
+        state.soundEnabled = !state.soundEnabled;
+        optSound.checked = state.soundEnabled;
+        if (state.soundEnabled) {
+          unlockAudio();
+        }
+        updateMuteUI();
+        saveConfig();
+      }
+
+      /* =====================================================================
+         Web Audio API (100% Offline, Safe)
+         ===================================================================== */
+      let audioCtx = null;
+
+      function unlockAudio() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      function scheduleTone(freq, startOffset, duration, peakGain) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime + startOffset;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peakGain, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function ensureAudioReady() {
+        if (!state.soundEnabled) return false;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return false;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function playTaskBeep(taskIndex) {
+        if (!ensureAudioReady()) return;
+        try {
+          const base = TASK_BEEP_FREQS[taskIndex % TASK_BEEP_FREQS.length];
+          scheduleTone(base, 0, 0.16, 0.14);
+          scheduleTone(base * 1.25, 0.12, 0.22, 0.12);
+        } catch (e) {}
+      }
+
+      function playOvertimeNudge() {
+        if (!state.overtimeReminder || !ensureAudioReady()) return;
+        try {
+          scheduleTone(440, 0, 0.22, 0.09);
+        } catch (e) {}
+      }
+
+      function playSetCompleteChime() {
+        if (!ensureAudioReady()) return;
+        try {
+          // C5 - E5 - G5
+          scheduleTone(523.25, 0, 0.18, 0.13);
+          scheduleTone(659.25, 0.13, 0.18, 0.13);
+          scheduleTone(783.99, 0.26, 0.32, 0.14);
+        } catch (e) {}
+      }
+
+      function playSessionCompleteChime() {
+        if (!ensureAudioReady()) return;
+        try {
+          // C5 - E5 - G5 - C6
+          scheduleTone(523.25, 0, 0.18, 0.13);
+          scheduleTone(659.25, 0.12, 0.18, 0.13);
+          scheduleTone(783.99, 0.24, 0.18, 0.13);
+          scheduleTone(1046.5, 0.36, 0.42, 0.15);
+        } catch (e) {}
+      }
+
+      /* =====================================================================
+         Screen Wake Lock (Safe)
+         ===================================================================== */
+      let wakeLockSentinel = null;
+
+      function requestWakeLock() {
+        try {
+          if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+          if (wakeLockSentinel) return;
+          navigator.wakeLock.request('screen')
+            .then((sentinel) => {
+              if (state.phase !== 'running') {
+                sentinel.release().catch(() => {});
+                return;
+              }
+              wakeLockSentinel = sentinel;
+              sentinel.addEventListener('release', () => {
+                if (wakeLockSentinel === sentinel) {
+                  wakeLockSentinel = null;
+                }
+              });
+            })
+            .catch(() => {});
+        } catch (e) {}
+      }
+
+      function releaseWakeLock() {
+        try {
+          if (wakeLockSentinel) {
+            const s = wakeLockSentinel;
+            wakeLockSentinel = null;
+            s.release().catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      /* =====================================================================
+         Formatting & Exact Timing Math
+         ===================================================================== */
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        return h > 0 ? (h + ':' + pad2(m) + ':' + pad2(r)) : (pad2(m) + ':' + pad2(r));
+      }
+
+      function formatDelta(deltaSec) {
+        if (deltaSec === 0) return '00:00';
+        return deltaSec > 0 ? ('+' + formatTime(deltaSec)) : ('-' + formatTime(-deltaSec));
+      }
+
+      function getPillTone(deltaSec) {
+        if (deltaSec > 0) return 'pill-positive';
+        if (deltaSec < 0) return 'pill-negative';
+        return 'pill-neutral';
+      }
+
+      function applyTextTone(el, deltaSec) {
+        el.classList.remove('tone-positive', 'tone-negative', 'tone-neutral');
+        if (deltaSec > 0) el.classList.add('tone-positive');
+        else if (deltaSec < 0) el.classList.add('tone-negative');
+        else el.classList.add('tone-neutral');
+      }
+
+      /**
+       * Shared display & recording helper. Never returns "-00:00".
+       */
+      function computeDisplayState(targetSec, elapsedMs) {
+        const targetMs = targetSec * 1000;
+        const remainingMs = targetMs - elapsedMs;
+        if (remainingMs > 0) {
+          const displaySec = Math.ceil(remainingMs / 1000);
+          return {
+            displaySec,
+            formatted: formatTime(displaySec),
+            isOvertime: false,
+            isAtZero: false,
+            deltaSec: displaySec,
+            actualSec: Math.max(0, targetSec - displaySec)
+          };
+        } else if (remainingMs > -1000) {
+          return {
+            displaySec: 0,
+            formatted: formatTime(0),
+            isOvertime: false,
+            isAtZero: true,
+            deltaSec: 0,
+            actualSec: targetSec
+          };
+        } else {
+          const overtimeSec = Math.floor(-remainingMs / 1000);
+          return {
+            displaySec: overtimeSec,
+            formatted: '-' + formatTime(overtimeSec),
+            isOvertime: true,
+            isAtZero: false,
+            deltaSec: -overtimeSec,
+            actualSec: targetSec + overtimeSec
+          };
+        }
+      }
+
+      function getCurrentElapsedMs() {
+        if (state.phase === 'running') {
+          return state.stepElapsedBeforePauseMs + Math.max(0, Date.now() - state.stepRunStartMs);
+        }
+        return state.stepElapsedBeforePauseMs;
+      }
+
+      function stopAllIntervals() {
+        if (state.timerIntervalId !== null) {
+          clearInterval(state.timerIntervalId);
+          state.timerIntervalId = null;
+        }
+        if (state.breakIntervalId !== null) {
+          clearInterval(state.breakIntervalId);
+          state.breakIntervalId = null;
+        }
+      }
+
+      function resetEndConfirm() {
+        if (state.endConfirmTimerId !== null) {
+          clearTimeout(state.endConfirmTimerId);
+          state.endConfirmTimerId = null;
+        }
+        state.isEndConfirming = false;
+        btnEnd.textContent = 'End';
+        btnEnd.classList.remove('is-confirming');
+        btnBreakEnd.textContent = 'End Session';
+        btnBreakEnd.classList.remove('is-confirming');
+      }
+
+      function setPhase(nextPhase) {
+        state.phase = nextPhase;
+        resetEndConfirm();
+
+        viewSetup.classList.toggle('hidden', nextPhase !== 'setup');
+        viewTimer.classList.toggle('hidden', nextPhase !== 'running' && nextPhase !== 'paused');
+        viewSetBreak.classList.toggle('hidden', nextPhase !== 'between_sets');
+        viewSummary.classList.toggle('hidden', nextPhase !== 'summary');
+
+        if (nextPhase === 'running') {
+          requestWakeLock();
+        } else {
+          releaseWakeLock();
+        }
+
+        if (nextPhase !== 'running' && nextPhase !== 'paused') {
+          viewTimer.classList.remove('is-overtime');
+        }
+      }
+
+      /* =====================================================================
+         1. Setup Logic
+         ===================================================================== */
+      function makeDraftTask(name, minutes, seconds, colorIndex) {
+        return {
+          id: 'task-' + (nextTaskIdCounter++),
+          name: name,
+          minutes: String(minutes),
+          seconds: String(seconds),
+          colorIndex: colorIndex % PALETTE.length
+        };
+      }
+
+      function applyPreset(name, shouldSave) {
+        if (name === 'single') {
+          state.draftTasks = [makeDraftTask('Task', 1, 0, 0)];
+          inputCycles.value = '10';
+          inputSets.value = '2';
+        } else if (name === 'focus') {
+          state.draftTasks = [
+            makeDraftTask('Focus', 15, 0, 0),
+            makeDraftTask('Break', 3, 0, 1)
+          ];
+          inputCycles.value = '3';
+          inputSets.value = '2';
+        } else {
+          // A / B Switch (default)
+          state.draftTasks = [
+            makeDraftTask('Task A', 1, 0, 0),
+            makeDraftTask('Task B', 2, 0, 1)
+          ];
+          inputCycles.value = '3';
+          inputSets.value = '2';
+        }
+        hideSetupError();
+        renderTaskList();
+        updateTargetSummary();
+        if (shouldSave) saveConfig();
+      }
+
+      function renderTaskList(focusIndex) {
+        clearNode(taskListEl);
+        const count = state.draftTasks.length;
+        const isSingle = count === 1;
+        labelCycles.textContent = isSingle ? 'Reps per set' : 'Cycles per set';
+
+        state.draftTasks.forEach((task, idx) => {
+          const row = document.createElement('div');
+          row.className = 'task-row';
+
+          const colorBtn = document.createElement('button');
+          colorBtn.type = 'button';
+          colorBtn.className = 'task-color-btn';
+          colorBtn.setAttribute('aria-label', 'Change task color');
+          colorBtn.title = 'Change task color';
+          const dot = createDot(PALETTE[task.colorIndex], false);
+          colorBtn.appendChild(dot);
+          colorBtn.addEventListener('click', () => {
+            task.colorIndex = (task.colorIndex + 1) % PALETTE.length;
+            dot.style.backgroundColor = PALETTE[task.colorIndex];
+            saveConfig();
+          });
+
+          const nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.className = 'task-name-input';
+          nameInput.maxLength = 60;
+          nameInput.placeholder = 'Task ' + (idx + 1);
+          nameInput.value = task.name;
+          nameInput.setAttribute('aria-label', 'Task ' + (idx + 1) + ' name');
+          nameInput.addEventListener('input', () => {
+            task.name = nameInput.value;
+            saveConfig();
+          });
+
+          const durGroup = document.createElement('div');
+          durGroup.className = 'task-dur-group';
+
+          const minInput = document.createElement('input');
+          minInput.type = 'number';
+          minInput.className = 'dur-input';
+          minInput.min = '0';
+          minInput.max = '999';
+          minInput.step = '1';
+          minInput.inputMode = 'numeric';
+          minInput.value = task.minutes;
+          minInput.setAttribute('aria-label', 'Task ' + (idx + 1) + ' minutes');
+          minInput.addEventListener('input', () => {
+            task.minutes = minInput.value;
+            updateTargetSummary();
+            saveConfig();
+          });
+
+          const minUnit = document.createElement('span');
+          minUnit.className = 'dur-unit';
+          minUnit.textContent = 'm';
+          minUnit.setAttribute('aria-hidden', 'true');
+
+          const secInput = document.createElement('input');
+          secInput.type = 'number';
+          secInput.className = 'dur-input';
+          secInput.min = '0';
+          secInput.max = '59';
+          secInput.step = '1';
+          secInput.inputMode = 'numeric';
+          secInput.value = task.seconds;
+          secInput.setAttribute('aria-label', 'Task ' + (idx + 1) + ' seconds');
+          secInput.addEventListener('input', () => {
+            task.seconds = secInput.value;
+            updateTargetSummary();
+            saveConfig();
+          });
+
+          const secUnit = document.createElement('span');
+          secUnit.className = 'dur-unit';
+          secUnit.textContent = 's';
+          secUnit.setAttribute('aria-hidden', 'true');
+
+          durGroup.appendChild(minInput);
+          durGroup.appendChild(minUnit);
+          durGroup.appendChild(secInput);
+          durGroup.appendChild(secUnit);
+
+          const actions = document.createElement('div');
+          actions.className = 'task-row-actions';
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'row-action-btn';
+          upBtn.textContent = '↑';
+          upBtn.title = 'Move up';
+          upBtn.setAttribute('aria-label', 'Move task up');
+          upBtn.disabled = idx === 0;
+          upBtn.addEventListener('click', () => moveTask(idx, -1));
+
+          const downBtn = document.createElement('button');
+          downBtn.type = 'button';
+          downBtn.className = 'row-action-btn';
+          downBtn.textContent = '↓';
+          downBtn.title = 'Move down';
+          downBtn.setAttribute('aria-label', 'Move task down');
+          downBtn.disabled = idx === count - 1;
+          downBtn.addEventListener('click', () => moveTask(idx, 1));
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'row-action-btn remove-btn';
+          removeBtn.textContent = '×';
+          removeBtn.title = 'Remove task';
+          removeBtn.setAttribute('aria-label', 'Remove task');
+          removeBtn.disabled = isSingle;
+          removeBtn.addEventListener('click', () => removeTask(idx));
+
+          actions.appendChild(upBtn);
+          actions.appendChild(downBtn);
+          actions.appendChild(removeBtn);
+
+          row.appendChild(colorBtn);
+          row.appendChild(nameInput);
+          row.appendChild(durGroup);
+          row.appendChild(actions);
+
+          taskListEl.appendChild(row);
+
+          if (focusIndex === idx) {
+            nameInput.focus();
+            nameInput.select();
+          }
+        });
+      }
+
+      function addTask() {
+        const nextNum = state.draftTasks.length + 1;
+        const lastColor = state.draftTasks.length > 0
+          ? state.draftTasks[state.draftTasks.length - 1].colorIndex
+          : -1;
+        state.draftTasks.push(makeDraftTask('Task ' + nextNum, 1, 0, (lastColor + 1) % PALETTE.length));
+        renderTaskList(state.draftTasks.length - 1);
+        updateTargetSummary();
+        saveConfig();
+      }
+
+      function moveTask(index, delta) {
+        const target = index + delta;
+        if (target < 0 || target >= state.draftTasks.length) return;
+        const tmp = state.draftTasks[index];
+        state.draftTasks[index] = state.draftTasks[target];
+        state.draftTasks[target] = tmp;
+        renderTaskList();
+        saveConfig();
+      }
+
+      function removeTask(index) {
+        if (state.draftTasks.length <= 1) return;
+        state.draftTasks.splice(index, 1);
+        renderTaskList();
+        updateTargetSummary();
+        saveConfig();
+      }
+
+      function parseStrictInt(raw) {
+        const trimmed = String(raw).trim();
+        if (!/^\d+$/.test(trimmed)) return null;
+        return Number(trimmed);
+      }
+
+      function validateSetup() {
+        const parsed = [];
+        for (let i = 0; i < state.draftTasks.length; i++) {
+          const t = state.draftTasks[i];
+          const label = t.name.trim() || ('Task ' + (i + 1));
+          const mins = parseStrictInt(t.minutes);
+          const secs = parseStrictInt(t.seconds);
+
+          if (mins === null || secs === null) {
+            return { valid: false, error: label + ': minutes and seconds must be non-negative whole numbers.' };
+          }
+          if (mins > 999) {
+            return { valid: false, error: label + ': minutes must be 999 or less.' };
+          }
+          if (secs > 59) {
+            return { valid: false, error: label + ': seconds must be between 0 and 59.' };
+          }
+          const totalSec = mins * 60 + secs;
+          if (totalSec < 1) {
+            return { valid: false, error: label + ': duration must be at least 1 second.' };
+          }
+
+          parsed.push({
+            id: t.id,
+            name: label,
+            color: PALETTE[t.colorIndex],
+            targetSec: totalSec
+          });
+        }
+
+        const cycles = parseStrictInt(inputCycles.value);
+        const sets = parseStrictInt(inputSets.value);
+        const cycleLabel = parsed.length === 1 ? 'Reps per set' : 'Cycles per set';
+
+        if (cycles === null || cycles < 1 || cycles > 999) {
+          return { valid: false, error: cycleLabel + ' must be a whole number between 1 and 999.' };
+        }
+        if (sets === null || sets < 1 || sets > 999) {
+          return { valid: false, error: 'Sets must be a whole number between 1 and 999.' };
+        }
+
+        return { valid: true, tasks: parsed, cycles, sets };
+      }
+
+      function showSetupError(msg) {
+        setupError.textContent = msg;
+        setupError.classList.remove('hidden');
+      }
+
+      function hideSetupError() {
+        setupError.textContent = '';
+        setupError.classList.add('hidden');
+      }
+
+      function updateTargetSummary() {
+        const res = validateSetup();
+        clearNode(targetSummaryBar);
+        if (!res.valid) {
+          targetSummaryBar.textContent = 'Enter valid durations and counts to see total target.';
+          return;
+        }
+        hideSetupError();
+
+        const totalCycles = res.cycles * res.sets;
+        const cycleSec = res.tasks.reduce((sum, t) => sum + t.targetSec, 0);
+        const totalSec = cycleSec * totalCycles;
+        const totalSteps = totalCycles * res.tasks.length;
+        const setPhrase = res.sets === 1 ? '1 set' : (res.sets + ' sets');
+
+        const strong = document.createElement('strong');
+        strong.textContent = formatTime(totalSec);
+        targetSummaryBar.appendChild(strong);
+
+        if (res.tasks.length === 1) {
+          const repWord = totalCycles === 1 ? 'rep' : 'reps';
+          targetSummaryBar.appendChild(
+            document.createTextNode(' total target · ' + totalCycles + ' ' + repWord + ' across ' + setPhrase)
+          );
+        } else {
+          const cycleWord = totalCycles === 1 ? 'cycle' : 'cycles';
+          const stepWord = totalSteps === 1 ? 'step' : 'steps';
+          targetSummaryBar.appendChild(
+            document.createTextNode(
+              ' total target · ' + totalCycles + ' ' + cycleWord + ' · ' + totalSteps + ' ' + stepWord +
+              (res.sets > 1 ? (' · ' + setPhrase) : '')
+            )
+          );
+        }
+      }
+
+      function handleSetupSubmit(e) {
+        e.preventDefault();
+        const res = validateSetup();
+        if (!res.valid) {
+          showSetupError(res.error);
+          return;
+        }
+        hideSetupError();
+
+        // Fill blank draft names with defaults
+        res.tasks.forEach((pt, i) => {
+          if (!state.draftTasks[i].name.trim()) {
+            state.draftTasks[i].name = pt.name;
+          }
+        });
+        renderTaskList();
+
+        state.sessionTasks = res.tasks;
+        state.cyclesPerSet = res.cycles;
+        state.totalSets = res.sets;
+        state.pauseBetweenSets = optPauseSets.checked;
+        state.soundEnabled = optSound.checked;
+        state.overtimeReminder = optOvertimeChime.checked;
+        saveConfig();
+
+        if (state.soundEnabled) unlockAudio();
+        startSession();
+      }
+
+      /* =====================================================================
+         2. Active Session & Timer Logic
+         ===================================================================== */
+      function buildSchedule() {
+        const list = [];
+        let idx = 0;
+        for (let s = 1; s <= state.totalSets; s++) {
+          for (let c = 1; c <= state.cyclesPerSet; c++) {
+            for (let t = 0; t < state.sessionTasks.length; t++) {
+              const task = state.sessionTasks[t];
+              list.push({
+                index: idx++,
+                setNumber: s,
+                cycleNumber: c,
+                taskIndex: t,
+                taskId: task.id,
+                taskName: task.name,
+                taskColor: task.color,
+                targetSec: task.targetSec
+              });
+            }
+          }
+        }
+        return list;
+      }
+
+      function renderProgressTicks() {
+        const existing = progressWrap.querySelectorAll('.progress-tick');
+        existing.forEach((el) => el.remove());
+        if (state.totalSets <= 1) return;
+        for (let s = 1; s < state.totalSets; s++) {
+          const tick = document.createElement('div');
+          tick.className = 'progress-tick';
+          tick.style.left = ((s / state.totalSets) * 100) + '%';
+          progressWrap.appendChild(tick);
+        }
+      }
+
+      function startSession() {
+        stopAllIntervals();
+        state.schedule = buildSchedule();
+        state.currentStepIndex = 0;
+        state.history = [];
+        state.notes = new Map();
+        state.totalBreakSec = 0;
+        state.completedNormally = false;
+        state.lastActionAtMs = Date.now(); // Prevent Enter from setup immediately advancing
+
+        renderProgressTicks();
+        renderLiveHistory();
+        updateLiveBalance();
+        updateMuteUI();
+
+        loadStep(0, { startPaused: false, elapsedMs: 0 });
+      }
+
+      function loadStep(stepIndex, opts) {
+        stopAllIntervals();
+        state.currentStepIndex = stepIndex;
+        const step = state.schedule[stepIndex];
+        const isMulti = state.sessionTasks.length > 1;
+        const startPaused = Boolean(opts && opts.startPaused);
+        const initialElapsedMs = (opts && typeof opts.elapsedMs === 'number') ? Math.max(0, opts.elapsedMs) : 0;
+
+        state.stepElapsedBeforePauseMs = initialElapsedMs;
+        state.stepRunStartMs = Date.now();
+
+        // Prevent replaying past chimes on Undo
+        const remainingMs = step.targetSec * 1000 - initialElapsedMs;
+        state.beepPlayedForStep = remainingMs <= 0;
+        if (remainingMs < -1000) {
+          const overtimeSec = Math.floor(-remainingMs / 1000);
+          state.lastOvertimeChimeMin = Math.floor(overtimeSec / 60);
+        } else {
+          state.lastOvertimeChimeMin = 0;
+        }
+
+        // Accent color
+        viewTimer.style.setProperty('--accent', step.taskColor);
+        activeTaskDot.style.backgroundColor = step.taskColor;
+
+        // Top progress pill
+        const unitLabel = isMulti ? 'Cycle' : 'Rep';
+        if (state.totalSets === 1) {
+          timerProgressPill.textContent = unitLabel + ' ' + step.cycleNumber + ' / ' + state.cyclesPerSet;
+        } else {
+          timerProgressPill.textContent =
+            'Set ' + step.setNumber + ' / ' + state.totalSets + ' · ' +
+            unitLabel + ' ' + step.cycleNumber + ' / ' + state.cyclesPerSet;
+        }
+
+        // Overall progress bar
+        const pct = (state.history.length / state.schedule.length) * 100;
+        progressFill.style.width = pct + '%';
+
+        // Active task header
+        activeTaskName.textContent = step.taskName;
+        if (isMulti) {
+          activeStepIndicator.textContent = 'Step ' + (step.taskIndex + 1) + ' of ' + state.sessionTasks.length;
+          activeStepIndicator.classList.remove('hidden');
+          activeStepSep.classList.remove('hidden');
+        } else {
+          activeStepIndicator.classList.add('hidden');
+          activeStepSep.classList.add('hidden');
+        }
+        activeTargetBadge.textContent = 'Target ' + formatTime(step.targetSec);
+
+        // Last-time handoff note callout
+        const savedNote = state.notes.get(step.taskId) || '';
+        if (isMulti && savedNote) {
+          lastNoteText.textContent = savedNote;
+          lastNoteCallout.classList.remove('hidden');
+        } else {
+          lastNoteText.textContent = '';
+          lastNoteCallout.classList.add('hidden');
+        }
+
+        // Handoff note input
+        handoffWrap.classList.toggle('hidden', !isMulti);
+        inputHandoff.value = (opts && typeof opts.draftNote === 'string') ? opts.draftNote : '';
+
+        // Primary button label & Up next line
+        const isLastOverall = stepIndex === state.schedule.length - 1;
+        const isLastOfSet = !isLastOverall && state.schedule[stepIndex + 1].setNumber > step.setNumber;
+
+        if (isLastOverall) {
+          btnNextLabel.textContent = 'Finish Session';
+        } else if (isLastOfSet && state.pauseBetweenSets) {
+          btnNextLabel.textContent = 'Finish Set';
+        } else {
+          btnNextLabel.textContent = 'Next';
+        }
+
+        renderUpNext(stepIndex, isLastOverall, isLastOfSet);
+
+        // Undo button state
+        btnUndo.disabled = state.history.length === 0;
+
+        setPhase(startPaused ? 'paused' : 'running');
+        updatePauseButtonUI();
+        renderTimerTick();
+
+        if (!startPaused) {
+          state.timerIntervalId = setInterval(renderTimerTick, 100);
+        }
+      }
+
+      function renderUpNext(stepIndex, isLastOverall, isLastOfSet) {
+        clearNode(upNextLine);
+        if (isLastOverall) {
+          upNextLine.textContent = 'Up next: Session summary';
+          return;
+        }
+        const nextStep = state.schedule[stepIndex + 1];
+        if (isLastOfSet && state.pauseBetweenSets) {
+          upNextLine.textContent = 'Up next: Pause before Set ' + nextStep.setNumber;
+          return;
+        }
+        upNextLine.appendChild(document.createTextNode('Up next: '));
+        upNextLine.appendChild(createDot(nextStep.taskColor, true));
+        upNextLine.appendChild(
+          document.createTextNode(nextStep.taskName + ' · ' + formatTime(nextStep.targetSec))
+        );
+      }
+
+      function updatePauseButtonUI() {
+        const isPaused = state.phase === 'paused';
+        btnPauseLabel.textContent = isPaused ? 'Resume' : 'Pause';
+        btnPauseKbd.textContent = isPaused ? 'P / Space' : 'P';
+        btnNextKbd.classList.toggle('hidden', isPaused);
+      }
+
+      function renderTimerTick() {
+        if (state.phase !== 'running' && state.phase !== 'paused') return;
+        const step = state.schedule[state.currentStepIndex];
+        if (!step) return;
+
+        const elapsedMs = getCurrentElapsedMs();
+        const remainingMs = step.targetSec * 1000 - elapsedMs;
+        const display = computeDisplayState(step.targetSec, elapsedMs);
+
+        if (state.phase === 'running') {
+          if (remainingMs <= 0 && !state.beepPlayedForStep) {
+            state.beepPlayedForStep = true;
+            playTaskBeep(step.taskIndex);
+          }
+          if (display.isOvertime && display.displaySec >= 60) {
+            const fullMin = Math.floor(display.displaySec / 60);
+            if (fullMin > state.lastOvertimeChimeMin) {
+              state.lastOvertimeChimeMin = fullMin;
+              playOvertimeNudge();
+            }
+          }
+        }
+
+        countdownDisplay.textContent = display.formatted;
+        viewTimer.classList.toggle('is-overtime', display.isOvertime);
+
+        statusCaption.classList.remove('is-paused', 'is-overtime');
+        if (state.phase === 'paused') {
+          statusCaption.textContent = 'Paused';
+          statusCaption.classList.add('is-paused');
+          document.title = 'Paused · ' + step.taskName + ' – Loop Timer';
+        } else if (display.isOvertime) {
+          statusCaption.textContent = 'Overtime';
+          statusCaption.classList.add('is-overtime');
+          document.title = display.formatted + ' · ' + step.taskName + ' – Loop Timer';
+        } else if (display.isAtZero) {
+          statusCaption.textContent = "Time's up";
+          document.title = display.formatted + ' · ' + step.taskName + ' – Loop Timer';
+        } else {
+          statusCaption.textContent = 'Running';
+          document.title = display.formatted + ' · ' + step.taskName + ' – Loop Timer';
+        }
+      }
+
+      function advanceStep(skipped) {
+        if (state.phase !== 'running' && state.phase !== 'paused') return;
+
+        const now = Date.now();
+        if (!skipped && now - state.lastActionAtMs < ADVANCE_DEBOUNCE_MS) return;
+        state.lastActionAtMs = now;
+        resetEndConfirm();
+
+        const step = state.schedule[state.currentStepIndex];
+        const isMulti = state.sessionTasks.length > 1;
+        const elapsedMs = getCurrentElapsedMs();
+        const previousNote = state.notes.get(step.taskId) || '';
+        const typedNote = isMulti ? inputHandoff.value.trim() : '';
+
+        let savedNote = previousNote;
+        if (isMulti) {
+          if (!skipped) {
+            // On Next: save trimmed text; blank clears stale note
+            savedNote = typedNote;
+            if (savedNote) state.notes.set(step.taskId, savedNote);
+            else state.notes.delete(step.taskId);
+          } else if (typedNote) {
+            // On Skip: save only if user typed text
+            savedNote = typedNote;
+            state.notes.set(step.taskId, savedNote);
+          }
+        }
+
+        let actualSec = 0;
+        let deltaSec = 0;
+        if (!skipped) {
+          const display = computeDisplayState(step.targetSec, elapsedMs);
+          actualSec = display.actualSec;
+          deltaSec = display.deltaSec;
+          if (state.soundEnabled) unlockAudio();
+        }
+
+        state.history.push({
+          index: step.index,
+          setNumber: step.setNumber,
+          cycleNumber: step.cycleNumber,
+          taskIndex: step.taskIndex,
+          taskId: step.taskId,
+          taskName: step.taskName,
+          taskColor: step.taskColor,
+          targetSec: step.targetSec,
+          actualSec: actualSec,
+          deltaSec: deltaSec,
+          skipped: skipped,
+          elapsedMs: elapsedMs,
+          previousNote: previousNote,
+          savedNote: savedNote
+        });
+
+        renderLiveHistory();
+        updateLiveBalance();
+
+        const isLastOverall = state.currentStepIndex === state.schedule.length - 1;
+        if (isLastOverall) {
+          stopAllIntervals();
+          playSessionCompleteChime();
+          openSummary(true);
+          return;
+        }
+
+        const nextStep = state.schedule[state.currentStepIndex + 1];
+        const finishedSet = nextStep.setNumber > step.setNumber;
+
+        if (finishedSet) {
+          playSetCompleteChime();
+          if (state.pauseBetweenSets) {
+            enterSetBreak(step.setNumber);
+            return;
+          }
+        }
+
+        loadStep(state.currentStepIndex + 1, { startPaused: false, elapsedMs: 0 });
+      }
+
+      function togglePause() {
+        if (state.phase === 'running') {
+          state.stepElapsedBeforePauseMs = getCurrentElapsedMs();
+          stopAllIntervals();
+          setPhase('paused');
+          updatePauseButtonUI();
+          renderTimerTick();
+        } else if (state.phase === 'paused') {
+          state.stepRunStartMs = Date.now();
+          state.lastActionAtMs = Date.now();
+          setPhase('running');
+          updatePauseButtonUI();
+          renderTimerTick();
+          state.timerIntervalId = setInterval(renderTimerTick, 100);
+        }
+      }
+
+      function undoLastStep(fromBreak) {
+        if (state.history.length === 0) return;
+        stopAllIntervals();
+        resetEndConfirm();
+
+        const last = state.history.pop();
+        if (state.sessionTasks.length > 1) {
+          if (last.previousNote) state.notes.set(last.taskId, last.previousNote);
+          else state.notes.delete(last.taskId);
+        }
+
+        renderLiveHistory();
+        updateLiveBalance();
+
+        // Restore in paused state on the popped step
+        loadStep(last.index, {
+          startPaused: true,
+          elapsedMs: last.elapsedMs,
+          draftNote: last.savedNote || ''
+        });
+      }
+
+      function getCumulativeNetDelta() {
+        let net = 0;
+        for (let i = 0; i < state.history.length; i++) {
+          if (!state.history[i].skipped) net += state.history[i].deltaSec;
+        }
+        return net;
+      }
+
+      function updateLiveBalance() {
+        const net = getCumulativeNetDelta();
+        liveBalancePill.textContent = formatDelta(net);
+        liveBalancePill.className = 'pill ' + getPillTone(net);
+      }
+
+      function buildHistoryRow(entry, includeSetPrefix) {
+        const row = document.createElement('div');
+        row.className = 'history-row';
+
+        const isMulti = state.sessionTasks.length > 1;
+        const unit = isMulti ? 'C' : 'R';
+        const tag = document.createElement('span');
+        tag.className = 'history-tag';
+        tag.textContent = (includeSetPrefix && state.totalSets > 1)
+          ? ('S' + entry.setNumber + '·' + unit + entry.cycleNumber)
+          : (unit + entry.cycleNumber);
+
+        const taskWrap = document.createElement('span');
+        taskWrap.className = 'history-task';
+        taskWrap.appendChild(createDot(entry.taskColor, true));
+        const taskText = document.createElement('span');
+        taskText.className = 'history-task-text';
+        taskText.textContent = entry.taskName;
+        taskWrap.appendChild(taskText);
+
+        const actual = document.createElement('span');
+        actual.className = 'history-actual';
+        actual.textContent = entry.skipped ? '—' : formatTime(entry.actualSec);
+
+        const badge = document.createElement('span');
+        if (entry.skipped) {
+          badge.className = 'pill pill-skipped history-badge';
+          badge.textContent = 'Skipped';
+        } else {
+          badge.className = 'pill ' + getPillTone(entry.deltaSec) + ' history-badge';
+          badge.textContent = formatDelta(entry.deltaSec);
+        }
+
+        row.appendChild(tag);
+        row.appendChild(taskWrap);
+        row.appendChild(actual);
+        row.appendChild(badge);
+        return row;
+      }
+
+      function renderLiveHistory() {
+        clearNode(liveHistoryList);
+        if (state.history.length === 0) {
+          liveHistorySection.classList.add('hidden');
+          return;
+        }
+        liveHistorySection.classList.remove('hidden');
+        liveHistoryCount.textContent = String(state.history.length);
+
+        // Newest-first for quick scanning
+        for (let i = state.history.length - 1; i >= 0; i--) {
+          liveHistoryList.appendChild(buildHistoryRow(state.history[i], true));
+        }
+      }
+
+      function handleEndClick(buttonEl) {
+        if (state.phase !== 'running' && state.phase !== 'paused' && state.phase !== 'between_sets') return;
+
+        if (!state.isEndConfirming) {
+          state.isEndConfirming = true;
+          buttonEl.textContent = 'Confirm end?';
+          buttonEl.classList.add('is-confirming');
+          state.endConfirmTimerId = setTimeout(resetEndConfirm, 3000);
+          return;
+        }
+
+        const wasBreak = state.phase === 'between_sets';
+        if (wasBreak) {
+          commitCurrentBreakTime();
+        }
+        stopAllIntervals();
+        resetEndConfirm();
+
+        if (state.history.length >= 1) {
+          openSummary(false);
+        } else {
+          enterSetup();
+        }
+      }
+
+      /* =====================================================================
+         3. Between-Sets Checkpoint Logic
+         ===================================================================== */
+      function enterSetBreak(completedSetNum) {
+        stopAllIntervals();
+        const now = Date.now();
+        state.completedSetNumber = completedSetNum;
+        state.breakStartMs = now;
+        state.breakEnteredAtMs = now;
+
+        // Compute stats for completed set
+        let setActual = 0;
+        let setTarget = 0;
+        let setDelta = 0;
+        for (let i = 0; i < state.history.length; i++) {
+          const e = state.history[i];
+          if (e.setNumber === completedSetNum && !e.skipped) {
+            setActual += e.actualSec;
+            setTarget += e.targetSec;
+            setDelta += e.deltaSec;
+          }
+        }
+        const overallDelta = getCumulativeNetDelta();
+
+        breakBadge.textContent = 'Set ' + completedSetNum + ' of ' + state.totalSets + ' Complete';
+        breakHeading.textContent = 'Set ' + completedSetNum + ' Complete';
+        breakSetTime.textContent = formatTime(setActual) + ' / ' + formatTime(setTarget);
+        breakSetBalance.textContent = formatDelta(setDelta);
+        applyTextTone(breakSetBalance, setDelta);
+        breakOverallBalance.textContent = formatDelta(overallDelta);
+        applyTextTone(breakOverallBalance, overallDelta);
+        breakProgressSets.textContent = completedSetNum + ' of ' + state.totalSets + ' sets';
+        breakProgressSteps.textContent = state.history.length + ' / ' + state.schedule.length + ' steps';
+
+        // Next set preview
+        const nextSetNum = completedSetNum + 1;
+        const firstTaskOfNextSet = state.schedule[state.currentStepIndex + 1];
+        nextSetLabel.textContent = 'Next up: Set ' + nextSetNum + ' of ' + state.totalSets;
+        clearNode(nextSetTask);
+        nextSetTask.appendChild(createDot(firstTaskOfNextSet.taskColor, false));
+        nextSetTask.appendChild(
+          document.createTextNode(firstTaskOfNextSet.taskName + ' · ' + formatTime(firstTaskOfNextSet.targetSec))
+        );
+
+        const savedNote = state.notes.get(firstTaskOfNextSet.taskId) || '';
+        if (state.sessionTasks.length > 1 && savedNote) {
+          clearNode(nextSetNote);
+          const strong = document.createElement('strong');
+          strong.textContent = 'Last time: ';
+          nextSetNote.appendChild(strong);
+          nextSetNote.appendChild(document.createTextNode(savedNote));
+          nextSetNote.classList.remove('hidden');
+        } else {
+          nextSetNote.classList.add('hidden');
+        }
+
+        updateMuteUI();
+        setPhase('between_sets');
+        document.title = 'Set ' + completedSetNum + ' Done – Loop Timer';
+        updateBreakElapsed();
+        state.breakIntervalId = setInterval(updateBreakElapsed, 1000);
+      }
+
+      function updateBreakElapsed() {
+        if (state.phase !== 'between_sets') return;
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - state.breakStartMs) / 1000));
+        breakElapsedPill.textContent = 'Break elapsed: ' + formatTime(elapsedSec) + ' · not counted';
+      }
+
+      function commitCurrentBreakTime() {
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - state.breakStartMs) / 1000));
+        state.totalBreakSec += elapsedSec;
+      }
+
+      function beginNewSet() {
+        if (state.phase !== 'between_sets') return;
+        if (Date.now() - state.breakEnteredAtMs < BREAK_DEBOUNCE_MS) return;
+
+        commitCurrentBreakTime();
+        state.lastActionAtMs = Date.now();
+        if (state.soundEnabled) unlockAudio();
+        loadStep(state.currentStepIndex + 1, { startPaused: false, elapsedMs: 0 });
+      }
+
+      /* =====================================================================
+         4. Summary View Logic
+         ===================================================================== */
+      function computeSummaryTotals() {
+        let completed = 0;
+        let skipped = 0;
+        let totalActual = 0;
+        let totalTarget = 0;
+        let netDelta = 0;
+
+        for (let i = 0; i < state.history.length; i++) {
+          const e = state.history[i];
+          if (e.skipped) {
+            skipped += 1;
+          } else {
+            completed += 1;
+            totalActual += e.actualSec;
+            totalTarget += e.targetSec;
+            netDelta += e.deltaSec;
+          }
+        }
+        return { completed, skipped, totalActual, totalTarget, netDelta };
+      }
+
+      function openSummary(completedNormally) {
+        state.completedNormally = completedNormally;
+        const totals = computeSummaryTotals();
+        const totalPlanned = state.schedule.length;
+
+        summaryTitle.textContent = completedNormally ? 'Session Complete' : 'Session Ended';
+        viewSummary.style.setProperty('--accent', completedNormally ? '#059669' : '#4f46e5');
+
+        statActual.textContent = formatTime(totals.totalActual);
+        statTarget.textContent = formatTime(totals.totalTarget);
+        statBalance.textContent = formatDelta(totals.netDelta);
+        applyTextTone(statBalance, totals.netDelta);
+
+        if (totals.netDelta > 0) statBalanceSub.textContent = 'ahead';
+        else if (totals.netDelta < 0) statBalanceSub.textContent = 'behind';
+        else statBalanceSub.textContent = 'on target';
+
+        statSteps.textContent = totals.skipped > 0
+          ? (totals.completed + ' / ' + totalPlanned + ' · ' + totals.skipped + ' skipped')
+          : (totals.completed + ' / ' + totalPlanned);
+
+        if (state.totalBreakSec > 0) {
+          restTotalLine.textContent = 'Total rest between sets: ' + formatTime(state.totalBreakSec) + ' (not counted in totals)';
+          restTotalLine.classList.remove('hidden');
+        } else {
+          restTotalLine.classList.add('hidden');
+        }
+
+        // Per-task breakdown (2+ tasks)
+        if (state.sessionTasks.length > 1) {
+          renderBreakdown();
+          breakdownSection.classList.remove('hidden');
+        } else {
+          breakdownSection.classList.add('hidden');
+        }
+
+        // Full chronological log with Set dividers
+        clearNode(summaryHistoryList);
+        let prevSet = 0;
+        for (let i = 0; i < state.history.length; i++) {
+          const entry = state.history[i];
+          if (state.totalSets > 1 && entry.setNumber !== prevSet) {
+            const divider = document.createElement('div');
+            divider.className = 'set-divider';
+            divider.textContent = 'Set ' + entry.setNumber;
+            summaryHistoryList.appendChild(divider);
+            prevSet = entry.setNumber;
+          }
+          summaryHistoryList.appendChild(buildHistoryRow(entry, false));
+        }
+
+        setPhase('summary');
+        document.title = 'Summary – Loop Timer';
+      }
+
+      function computeTaskBreakdown() {
+        const map = new Map();
+        state.sessionTasks.forEach((t) => {
+          map.set(t.id, { task: t, done: 0, skipped: 0, actual: 0, target: 0, delta: 0 });
+        });
+        state.history.forEach((e) => {
+          const s = map.get(e.taskId);
+          if (!s) return;
+          if (e.skipped) {
+            s.skipped += 1;
+          } else {
+            s.done += 1;
+            s.actual += e.actualSec;
+            s.target += e.targetSec;
+            s.delta += e.deltaSec;
+          }
+        });
+        return state.sessionTasks.map((t) => map.get(t.id));
+      }
+
+      function renderBreakdown() {
+        clearNode(breakdownList);
+        const rows = computeTaskBreakdown();
+        rows.forEach((s) => {
+          const row = document.createElement('div');
+          row.className = 'breakdown-row';
+
+          const left = document.createElement('div');
+          left.className = 'breakdown-left';
+
+          const nameWrap = document.createElement('div');
+          nameWrap.className = 'breakdown-name-wrap';
+          nameWrap.appendChild(createDot(s.task.color, false));
+          const nameEl = document.createElement('span');
+          nameEl.className = 'breakdown-name';
+          nameEl.textContent = s.task.name;
+          nameWrap.appendChild(nameEl);
+
+          const countEl = document.createElement('div');
+          countEl.className = 'breakdown-count';
+          countEl.textContent = s.skipped > 0
+            ? (s.done + ' done · ' + s.skipped + ' skipped')
+            : (s.done + ' done');
+
+          left.appendChild(nameWrap);
+          left.appendChild(countEl);
+
+          const timeEl = document.createElement('span');
+          timeEl.className = 'breakdown-time';
+          timeEl.textContent = s.done > 0 ? (formatTime(s.actual) + ' / ' + formatTime(s.target)) : '—';
+
+          const badge = document.createElement('span');
+          if (s.done > 0) {
+            badge.className = 'pill ' + getPillTone(s.delta) + ' history-badge';
+            badge.textContent = formatDelta(s.delta);
+          } else {
+            badge.className = 'pill pill-skipped history-badge';
+            badge.textContent = '—';
+          }
+
+          row.appendChild(left);
+          row.appendChild(timeEl);
+          row.appendChild(badge);
+          breakdownList.appendChild(row);
+        });
+      }
+
+      function buildPlainTextSummary() {
+        const totals = computeSummaryTotals();
+        const heading = state.completedNormally ? 'Loop Timer – Session Complete' : 'Loop Timer – Session Ended';
+        const balanceWord = totals.netDelta > 0 ? 'ahead' : (totals.netDelta < 0 ? 'behind' : 'on target');
+        const lines = [
+          heading,
+          'Total Actual: ' + formatTime(totals.totalActual),
+          'Total Target: ' + formatTime(totals.totalTarget),
+          'Net Balance: ' + formatDelta(totals.netDelta) + ' (' + balanceWord + ')',
+          'Steps Done: ' + totals.completed + ' / ' + state.schedule.length +
+            (totals.skipped > 0 ? (' (' + totals.skipped + ' skipped)') : '')
+        ];
+        if (state.totalBreakSec > 0) {
+          lines.push('Rest Between Sets: ' + formatTime(state.totalBreakSec) + ' (not counted)');
+        }
+        if (state.sessionTasks.length > 1) {
+          lines.push('');
+          lines.push('By Task:');
+          computeTaskBreakdown().forEach((s) => {
+            const countPart = s.skipped > 0 ? (s.done + ' done, ' + s.skipped + ' skipped') : (s.done + ' done');
+            const timePart = s.done > 0
+              ? (formatTime(s.actual) + ' / ' + formatTime(s.target) + ', ' + formatDelta(s.delta))
+              : '—';
+            lines.push('- ' + s.task.name + ': ' + countPart + ' (' + timePart + ')');
+          });
+        }
+        return lines.join('\n');
+      }
+
+      function showCopiedFeedback() {
+        if (state.copyResetTimerId !== null) clearTimeout(state.copyResetTimerId);
+        btnCopy.textContent = 'Copied!';
+        state.copyResetTimerId = setTimeout(() => {
+          btnCopy.textContent = 'Copy Summary';
+          state.copyResetTimerId = null;
+        }, 1800);
+      }
+
+      function copySummary() {
+        const text = buildPlainTextSummary();
+        const fallbackCopy = () => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            ta.style.pointerEvents = 'none';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showCopiedFeedback();
+          } catch (e) {}
+        };
+
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(text).then(showCopiedFeedback).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+        } catch (e) {
+          fallbackCopy();
+        }
+      }
+
+      function enterSetup() {
+        stopAllIntervals();
+        optSound.checked = state.soundEnabled;
+        setPhase('setup');
+        document.title = 'Loop Timer';
+        updateTargetSummary();
+      }
+
+      /* =====================================================================
+         Event Listeners
+         ===================================================================== */
+      themeToggleBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btn.blur();
+          toggleTheme();
+        });
+      });
+
+      muteToggleBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btn.blur();
+          toggleMute();
+        });
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyPreset(btn.getAttribute('data-preset'), true);
+        });
+      });
+
+      btnAddTask.addEventListener('click', addTask);
+      inputCycles.addEventListener('input', () => { updateTargetSummary(); saveConfig(); });
+      inputSets.addEventListener('input', () => { updateTargetSummary(); saveConfig(); });
+      optPauseSets.addEventListener('change', saveConfig);
+      optSound.addEventListener('change', () => {
+        state.soundEnabled = optSound.checked;
+        updateMuteUI();
+        saveConfig();
+      });
+      optOvertimeChime.addEventListener('change', saveConfig);
+      setupForm.addEventListener('submit', handleSetupSubmit);
+
+      btnNext.addEventListener('click', () => { btnNext.blur(); advanceStep(false); });
+      btnPause.addEventListener('click', () => { btnPause.blur(); togglePause(); });
+      btnSkip.addEventListener('click', () => { btnSkip.blur(); advanceStep(true); });
+      btnUndo.addEventListener('click', () => { btnUndo.blur(); undoLastStep(false); });
+      btnEnd.addEventListener('click', () => handleEndClick(btnEnd));
+
+      inputHandoff.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          inputHandoff.blur();
+        }
+      });
+
+      btnBeginSet.addEventListener('click', () => { btnBeginSet.blur(); beginNewSet(); });
+      btnBreakUndo.addEventListener('click', () => { btnBreakUndo.blur(); undoLastStep(true); });
+      btnBreakEnd.addEventListener('click', () => handleEndClick(btnBreakEnd));
+
+      btnRestart.addEventListener('click', () => {
+        if (state.soundEnabled) unlockAudio();
+        startSession();
+      });
+      btnSettings.addEventListener('click', enterSetup);
+      btnCopy.addEventListener('click', copySummary);
+
+      // Refresh display & wake lock when returning to tab
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          if (state.phase === 'running' || state.phase === 'paused') {
+            renderTimerTick();
+            if (state.phase === 'running') requestWakeLock();
+          } else if (state.phase === 'between_sets') {
+            updateBreakElapsed();
+          }
+        }
+      });
+
+      // Global keyboard shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (e.repeat || e.altKey) return;
+
+        const active = document.activeElement;
+        if (active) {
+          const tag = active.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active.isContentEditable) {
+            return;
+          }
+        }
+
+        const key = e.key.toLowerCase();
+        const isSpace = e.code === 'Space';
+        const isEnter = e.key === 'Enter';
+        const hasMod = e.ctrlKey || e.metaKey;
+
+        if (state.phase === 'running') {
+          if (hasMod && key === 'z') {
+            e.preventDefault();
+            undoLastStep(false);
+            return;
+          }
+          if (hasMod) return;
+          if (isSpace || isEnter) {
+            if (active && active.tagName === 'BUTTON' && active !== btnNext) return;
+            e.preventDefault();
+            advanceStep(false);
+          } else if (key === 'p') {
+            e.preventDefault();
+            togglePause();
+          } else if (key === 's') {
+            e.preventDefault();
+            advanceStep(true);
+          } else if (key === 'z') {
+            e.preventDefault();
+            undoLastStep(false);
+          } else if (key === 'm') {
+            e.preventDefault();
+            toggleMute();
+          }
+        } else if (state.phase === 'paused') {
+          if (hasMod && key === 'z') {
+            e.preventDefault();
+            undoLastStep(false);
+            return;
+          }
+          if (hasMod) return;
+          if (isSpace) {
+            if (active && active.tagName === 'BUTTON' && active !== btnPause) return;
+            e.preventDefault();
+            togglePause();
+          } else if (key === 'p') {
+            e.preventDefault();
+            togglePause();
+          } else if (key === 's') {
+            e.preventDefault();
+            advanceStep(true);
+          } else if (key === 'z') {
+            e.preventDefault();
+            undoLastStep(false);
+          } else if (key === 'm') {
+            e.preventDefault();
+            toggleMute();
+          }
+        } else if (state.phase === 'between_sets') {
+          if (hasMod && key === 'z') {
+            e.preventDefault();
+            undoLastStep(true);
+            return;
+          }
+          if (hasMod) return;
+          if (isSpace || isEnter) {
+            if (active && active.tagName === 'BUTTON' && active !== btnBeginSet) return;
+            e.preventDefault();
+            beginNewSet();
+          } else if (key === 'z') {
+            e.preventDefault();
+            undoLastStep(true);
+          } else if (key === 'm') {
+            e.preventDefault();
+            toggleMute();
+          }
+        }
+      });
+
+      /* =====================================================================
+         Initial Load
+         ===================================================================== */
+      const loaded = loadConfig();
+      if (!loaded) {
+        applyPreset('ab', false);
+      } else {
+        renderTaskList();
+        updateTargetSummary();
+      }
+      applyTheme();
+      updateMuteUI();
+      setPhase('setup');
+      document.title = 'Loop Timer';
+    })();
+  </script>
+</body>
+</html>
