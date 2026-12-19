@@ -1,0 +1,5356 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f5f7" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Cadence">
+  <title>Cadence – Weekly Planner &amp; Loop Timer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23ffffff' stroke-width='5' stroke-dasharray='86 28' stroke-linecap='round'/%3E%3Cpolyline points='32 22 32 32 39 36' fill='none' stroke='%23ffffff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    /* =========================================================================
+       Design Tokens (Light & Dark Mode) & Base Reset
+       ========================================================================= */
+    :root {
+      --bg: #f4f5f7;
+      --card-bg: #ffffff;
+      --card-border: #e5e7eb;
+      --card-shadow: 0 6px 24px rgba(15, 23, 42, 0.055), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-subtle: #94a3b8;
+      --surface: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --input-bg: #f8fafc;
+      --input-focus-bg: #ffffff;
+
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --primary-active: #020617;
+      --primary-text: #ffffff;
+
+      --brand: #4f46e5;
+      --brand-soft: rgba(79, 70, 229, 0.1);
+      --brand-border: rgba(79, 70, 229, 0.28);
+
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --emerald: #059669;
+      --emerald-bg: #d1fae5;
+      --emerald-text: #065f46;
+
+      --red: #dc2626;
+      --red-dark: #b91c1c;
+      --red-bg: #fee2e2;
+      --overtime-bg: #fef2f2;
+      --overtime-border: #fecaca;
+      --overtime-track: #fecaca;
+
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+
+      --neutral: #475569;
+      --neutral-bg: #e2e8f0;
+
+      --note-bg: rgba(15, 23, 42, 0.035);
+      --tick-color: rgba(255, 255, 255, 0.85);
+      --kbd-primary-bg: rgba(255, 255, 255, 0.16);
+      --kbd-primary-text: rgba(255, 255, 255, 0.92);
+      --kbd-sec-bg: rgba(15, 23, 42, 0.07);
+
+      --accent: #4f46e5;
+      --radius-card: 16px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --transition: 0.2s ease;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --card-bg: #111827;
+      --card-border: #1f2937;
+      --card-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --surface: #1e293b;
+      --surface-hover: #334155;
+      --input-bg: #0f172a;
+      --input-focus-bg: #1e293b;
+
+      --primary: #f8fafc;
+      --primary-hover: #e2e8f0;
+      --primary-active: #cbd5e1;
+      --primary-text: #0f172a;
+
+      --brand: #818cf8;
+      --brand-soft: rgba(129, 140, 248, 0.16);
+      --brand-border: rgba(129, 140, 248, 0.35);
+
+      --green: #4ade80;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --emerald: #059669;
+      --emerald-bg: rgba(16, 185, 129, 0.18);
+      --emerald-text: #34d399;
+
+      --red: #ef4444;
+      --red-dark: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.18);
+      --overtime-bg: #261417;
+      --overtime-border: #7f1d1d;
+      --overtime-track: rgba(239, 68, 68, 0.25);
+
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.18);
+
+      --neutral: #cbd5e1;
+      --neutral-bg: #334155;
+
+      --note-bg: rgba(255, 255, 255, 0.045);
+      --tick-color: rgba(17, 24, 39, 0.9);
+      --kbd-primary-bg: rgba(15, 23, 42, 0.14);
+      --kbd-primary-text: rgba(15, 23, 42, 0.88);
+      --kbd-sec-bg: rgba(255, 255, 255, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding: 16px 12px 48px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       Layout Container & Global Top Header
+       ========================================================================= */
+    .workspace {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .global-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-card);
+      padding: 10px 14px;
+      box-shadow: var(--card-shadow);
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #0d9488);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+    }
+
+    .brand-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .brand-tagline {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--surface);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-main);
+    }
+
+    .nav-tab.is-active {
+      background-color: var(--card-bg);
+      color: var(--text-main);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    .nav-badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--emerald);
+      display: inline-block;
+    }
+
+    .nav-badge-dot.is-overtime {
+      background-color: var(--red);
+    }
+
+    .header-utils {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Persistent Mini-Timer Banner (when timer is active while on Planner/Review) */
+    .mini-timer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--card-bg);
+      border: 1px solid var(--brand-border);
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mini-timer-bar:hover {
+      background-color: var(--input-bg);
+    }
+
+    .mini-timer-bar.is-overtime {
+      background-color: var(--overtime-bg);
+      border-color: var(--overtime-border);
+    }
+
+    .mini-timer-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mini-timer-time {
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .mini-timer-bar.is-overtime .mini-timer-time {
+      color: var(--red);
+    }
+
+    .mini-timer-task {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mini-timer-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast Feedback Banner */
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--primary);
+      color: var(--primary-text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      z-index: 100;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast-banner.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================================
+       Shared Card, Typography, Pills, Buttons & Inputs
+       ========================================================================= */
+    .card {
+      width: 100%;
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    .accent-strip {
+      height: 4px;
+      width: 100%;
+      background-color: var(--accent);
+      transition: background-color var(--transition);
+    }
+
+    .card.is-overtime {
+      background-color: var(--overtime-bg);
+      border-color: var(--overtime-border);
+    }
+
+    .card.is-overtime .accent-strip {
+      background-color: var(--red);
+    }
+
+    .card.is-set-break .accent-strip {
+      background-color: var(--emerald);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .top-bar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text-main);
+    }
+
+    .app-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.055em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .color-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .color-dot-sm {
+      width: 8px;
+      height: 8px;
+    }
+
+    .tone-positive { color: var(--green); }
+    .tone-negative { color: var(--red-dark); }
+    .tone-neutral  { color: var(--neutral); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .pill-neutral  { background-color: var(--surface); color: var(--neutral); }
+    .pill-positive { background-color: var(--green-bg); color: var(--green); }
+    .pill-negative { background-color: var(--red-bg); color: var(--red-dark); }
+    .pill-emerald  { background-color: var(--emerald-bg); color: var(--emerald-text); }
+    .pill-brand    { background-color: var(--brand-soft); color: var(--brand); }
+    .pill-amber    { background-color: var(--amber-bg); color: var(--amber); }
+    .pill-skipped  { background-color: var(--surface); color: var(--text-muted); font-weight: 500; }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background-color: var(--surface);
+      color: var(--text-main);
+    }
+
+    .icon-btn-sm {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+    }
+
+    .icon-btn-danger:hover:not(:disabled) {
+      background-color: var(--red-bg);
+      color: var(--red-dark);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="time"],
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 0.875rem;
+      color: var(--text-main);
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      min-width: 0;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="time"]:focus,
+    select:focus,
+    textarea:focus {
+      background-color: var(--input-focus-bg);
+      border-color: var(--brand);
+      outline: none;
+    }
+
+    textarea {
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    input[type="number"] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--primary-text);
+      background-color: var(--primary);
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover:not(:disabled) { background-color: var(--primary-hover); }
+    .btn-primary:active:not(:disabled) { background-color: var(--primary-active); }
+
+    .btn-brand {
+      background-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .btn-brand:hover:not(:disabled) { opacity: 0.92; }
+
+    .btn-emerald {
+      background-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover:not(:disabled) { background-color: #047857; }
+    .btn-emerald:active:not(:disabled) { background-color: #065f46; }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--text-main);
+      background-color: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover:not(:disabled) { background-color: var(--surface-hover); }
+
+    .btn-secondary.is-confirming {
+      background-color: var(--red-bg);
+      border-color: var(--overtime-border);
+      color: var(--red-dark);
+      font-weight: 600;
+    }
+
+    .btn-inline {
+      width: auto;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .kbd-pill {
+      font-size: 0.66rem;
+      font-weight: 500;
+      padding: 2px 5px;
+      border-radius: 4px;
+      line-height: 1.2;
+      background-color: var(--kbd-sec-bg);
+      color: var(--text-muted);
+    }
+
+    .btn-primary .kbd-pill {
+      background-color: var(--kbd-primary-bg);
+      color: var(--kbd-primary-text);
+    }
+
+    .btn-emerald .kbd-pill {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    /* =========================================================================
+       PLANNER VIEW (Weekly Calendar Mon–Sun, Goals, Daily Schedule)
+       ========================================================================= */
+    .planner-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .week-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .week-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .week-range-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .week-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .week-nav-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .week-progress-wrap {
+      width: 100%;
+      height: 6px;
+      background-color: var(--surface);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .week-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4f46e5, #059669);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* 7-Day Strip (Mon–Sun) */
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .day-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 9px 4px;
+      border-radius: 12px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      text-align: center;
+      position: relative;
+    }
+
+    .day-chip:hover {
+      background-color: var(--surface);
+    }
+
+    .day-chip.is-today {
+      border-color: var(--brand-border);
+      background-color: var(--brand-soft);
+    }
+
+    .day-chip.is-selected {
+      background-color: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+    }
+
+    .day-chip-dow {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.75;
+    }
+
+    .day-chip-num {
+      font-size: 1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .day-chip-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 8px;
+    }
+
+    .day-chip-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .day-chip-count {
+      font-size: 0.64rem;
+      font-weight: 600;
+      opacity: 0.8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Planner Main 2-Column Grid (Desktop) / Stacked (Mobile) */
+    .planner-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .planner-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Add Item / Goal Forms */
+    .quick-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .quick-form-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .quick-form-row .flex-grow {
+      flex: 1 1 160px;
+    }
+
+    .time-field-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .time-field-wrap input[type="time"] {
+      padding: 6px 7px;
+      font-size: 0.8rem;
+    }
+
+    .time-field-wrap input[type="number"] {
+      width: 62px;
+      padding: 6px 7px;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .color-picker-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .swatch-btn.is-selected {
+      border-color: var(--text-main);
+      transform: scale(1.12);
+    }
+
+    /* Checklist Items (Weekly Goals & Daily Schedule Items) */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 12px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      background-color: var(--input-bg);
+      border: 1px dashed var(--card-border);
+      border-radius: var(--radius-md);
+    }
+
+    .planner-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 11px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-left: 3px solid var(--item-color, var(--brand));
+      border-radius: var(--radius-md);
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .planner-item.is-done {
+      opacity: 0.62;
+    }
+
+    .check-toggle {
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      border-radius: 6px;
+      border: 2px solid var(--card-border);
+      background-color: var(--card-bg);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .check-toggle:hover {
+      border-color: var(--emerald);
+    }
+
+    .check-toggle.is-checked {
+      background-color: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    .item-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .item-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-word;
+      line-height: 1.3;
+    }
+
+    .planner-item.is-done .item-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .item-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-time-tag {
+      font-weight: 600;
+      color: var(--text-main);
+      background-color: var(--surface);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .item-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .sub-group-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-subtle);
+      margin: 10px 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sub-group-label:first-child {
+      margin-top: 0;
+    }
+
+    /* Full Week Overview Grid */
+    .week-overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .overview-day-card {
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .overview-day-card.is-today {
+      border-color: var(--brand-border);
+      background-color: var(--brand-soft);
+    }
+
+    .overview-day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--card-border);
+      cursor: pointer;
+    }
+
+    .overview-mini-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .overview-mini-item.is-done {
+      text-decoration: line-through;
+      color: var(--text-muted);
+      opacity: 0.65;
+    }
+
+    .overview-mini-time {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .overview-mini-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Weekly Scratchpad / Notes */
+    .notes-textarea {
+      width: 100%;
+      min-height: 92px;
+      font-size: 0.84rem;
+    }
+
+    /* =========================================================================
+       TIMER VIEW (Centered Shell, Preserving All Existing Loop Timer Polish)
+       ========================================================================= */
+    .timer-shell {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dur-input {
+      width: 48px;
+      text-align: center;
+      padding: 7px 3px !important;
+      font-size: 0.84rem !important;
+      -moz-appearance: textfield;
+    }
+
+    .dur-input::-webkit-outer-spin-button,
+    .dur-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background-color: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 5px 12px;
+    }
+
+    .preset-btn:hover {
+      background-color: var(--surface-hover);
+      color: var(--text-main);
+    }
+
+    .preset-btn-brand {
+      color: var(--brand);
+      background-color: var(--brand-soft);
+      border-color: var(--brand-border);
+      font-weight: 600;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 7px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+    }
+
+    .task-color-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .task-color-btn:hover { background-color: var(--surface); }
+    .task-color-btn .color-dot { width: 12px; height: 12px; }
+
+    .task-name-input {
+      flex: 1 1 90px;
+      padding: 7px 8px !important;
+      font-size: 0.85rem !important;
+    }
+
+    .task-dur-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .dur-unit {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-right: 2px;
+      user-select: none;
+    }
+
+    .task-row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      flex-shrink: 0;
+    }
+
+    .row-action-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .row-action-btn:hover:not(:disabled) {
+      background-color: var(--surface);
+      color: var(--text-main);
+    }
+
+    .row-action-btn.remove-btn:hover:not(:disabled) {
+      background-color: var(--red-bg);
+      color: var(--red-dark);
+    }
+
+    .btn-add-task {
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: 1px dashed var(--card-border);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .btn-add-task:hover {
+      border-color: var(--text-muted);
+      color: var(--text-main);
+      background-color: var(--input-bg);
+    }
+
+    .loop-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+
+    .loop-grid input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+    }
+
+    .target-summary-bar {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background-color: var(--surface);
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .target-summary-bar strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 16px;
+      padding: 12px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+    }
+
+    .option-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .option-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin-top: 2px;
+      accent-color: var(--brand);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .option-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .option-title {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .option-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .error-banner {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--red-dark);
+      background-color: var(--red-bg);
+      border: 1px solid var(--overtime-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    /* Active Timer Elements */
+    .progress-wrap {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      background-color: var(--surface-hover);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      transition: background-color var(--transition);
+    }
+
+    .card.is-overtime .progress-wrap { background-color: var(--overtime-track); }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease, background-color var(--transition);
+    }
+
+    .card.is-overtime .progress-fill { background-color: var(--red); }
+
+    .progress-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background-color: var(--tick-color);
+      pointer-events: none;
+      transform: translateX(-1px);
+    }
+
+    .active-task-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .active-task-title-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+
+    .active-task-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .active-task-meta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .note-callout {
+      background-color: var(--note-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      margin: 0 auto 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      word-break: break-word;
+    }
+
+    .note-callout strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .countdown-display {
+      text-align: center;
+      font-size: clamp(3.4rem, 15vw, 4.9rem);
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0 4px;
+      transition: color var(--transition);
+    }
+
+    .card.is-overtime .countdown-display { color: var(--red); }
+
+    .status-caption {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      min-height: 18px;
+    }
+
+    .status-caption.is-paused { color: var(--amber); }
+    .status-caption.is-overtime { color: var(--red); }
+
+    .handoff-wrap { margin-bottom: 10px; }
+
+    .handoff-input {
+      width: 100%;
+      font-size: 0.83rem !important;
+      padding: 8px 11px !important;
+    }
+
+    .up-next-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      min-height: 20px;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .secondary-controls-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .secondary-controls-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Between-Sets Checkpoint */
+    .break-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin: 6px 0 18px;
+    }
+
+    .check-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: var(--emerald-bg);
+      color: var(--emerald-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .break-heading {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .break-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      max-width: 340px;
+    }
+
+    .break-elapsed-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .break-elapsed-pill {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background-color: var(--surface);
+      border: 1px solid var(--card-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .next-set-box {
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .next-set-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .next-set-task {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .next-set-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      word-break: break-word;
+    }
+
+    /* Stat Grids & History Lists */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background-color: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-value {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-sub {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .live-history-section {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .history-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 2px;
+    }
+
+    .summary-history-list { max-height: 250px; }
+
+    .set-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 6px 0 2px;
+    }
+
+    .set-divider:first-child { margin-top: 0; }
+
+    .set-divider::before,
+    .set-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: var(--card-border);
+    }
+
+    .history-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--input-bg);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      font-size: 0.81rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-tag {
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+      min-width: 34px;
+    }
+
+    .history-task {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .history-task-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-actual {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .history-badge {
+      min-width: 60px;
+      text-align: center;
+      font-size: 0.71rem;
+      padding: 2px 7px;
+    }
+
+    .rest-total-line {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: -6px 0 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breakdown-section { margin-bottom: 18px; }
+
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .breakdown-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.81rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breakdown-left { min-width: 0; }
+
+    .breakdown-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .breakdown-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .breakdown-count {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding-left: 16px;
+      margin-top: 1px;
+    }
+
+    .breakdown-time {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .summary-log-section { margin-bottom: 18px; }
+
+    .summary-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       REVIEW & INSIGHTS VIEW
+       ========================================================================= */
+    .review-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .reflection-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .session-log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      font-size: 0.81rem;
+    }
+
+    .session-log-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .session-log-tasks {
+      font-weight: 600;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .session-log-date {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .backup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .backup-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* =========================================================================
+       Responsive Adjustments
+       ========================================================================= */
+    @media (max-width: 820px) {
+      .planner-grid,
+      .review-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .global-header {
+        padding: 10px 12px;
+      }
+
+      .nav-tabs {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .nav-tab {
+        flex: 1;
+        padding: 8px 8px;
+        font-size: 0.82rem;
+      }
+
+      .week-strip {
+        gap: 4px;
+      }
+
+      .day-chip {
+        padding: 8px 2px;
+      }
+
+      .day-chip-num {
+        font-size: 0.92rem;
+      }
+    }
+
+    @media (max-width: 440px) {
+      body { padding: 10px 8px 36px; }
+      .card-body { padding: 16px 13px; }
+
+      .task-row { flex-wrap: wrap; gap: 6px; }
+      .task-name-input { flex: 1 1 calc(100% - 34px); }
+      .task-dur-group { margin-left: 29px; }
+      .task-row-actions { margin-left: auto; }
+
+      .secondary-controls-4 { grid-template-columns: repeat(2, 1fr); }
+      .btn-secondary .kbd-pill { display: none; }
+    }
+
+    @media (max-width: 360px) {
+      .btn-primary .kbd-pill { display: none; }
+      .pill { font-size: 0.7rem; padding: 3px 7px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="workspace">
+
+    <!-- ===================================================================
+         GLOBAL TOP BAR & NAVIGATION
+         =================================================================== -->
+    <header class="global-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" stroke-dasharray="44 12"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Cadence</div>
+          <div class="brand-tagline">Weekly Planner &amp; Loop Timer</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary navigation">
+        <button type="button" class="nav-tab is-active" data-tab="planner" id="tab-btn-planner">
+          <span>Planner</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="timer" id="tab-btn-timer">
+          <span>Loop Timer</span>
+          <span id="nav-timer-dot" class="nav-badge-dot hidden" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="review" id="tab-btn-review">
+          <span>Review</span>
+        </button>
+      </nav>
+
+      <div class="header-utils">
+        <button type="button" class="icon-btn js-mute-toggle" title="Mute sound" aria-label="Mute sound"></button>
+        <button type="button" class="icon-btn js-theme-toggle" title="Switch to dark mode" aria-label="Switch to dark mode"></button>
+      </div>
+    </header>
+
+    <!-- Persistent Mini-Timer Banner (shown when timer is running/paused/break while on another tab) -->
+    <div id="mini-timer-bar" class="mini-timer-bar hidden" role="button" tabindex="0" aria-label="Return to active timer">
+      <div class="mini-timer-left">
+        <span id="mini-timer-dot" class="color-dot"></span>
+        <span id="mini-timer-time" class="mini-timer-time">00:00</span>
+        <span id="mini-timer-task" class="mini-timer-task">Task</span>
+      </div>
+      <div class="top-bar-actions">
+        <span id="mini-timer-status" class="mini-timer-status">Running</span>
+        <span class="pill pill-brand">Open Timer →</span>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         TAB 1: WEEKLY PLANNER (Mon–Sun Calendar, Weekly Goals, Daily Schedule)
+         =================================================================== -->
+    <main id="panel-planner" class="planner-stack" aria-label="Weekly Planner">
+
+      <!-- Week Navigator & Mon–Sun Strip Card -->
+      <section class="card">
+        <div class="card-body">
+          <div class="week-header-bar">
+            <div class="week-title-group">
+              <h1 id="week-range-title" class="week-range-title">Week 51 · Dec 14 – Dec 20, 2026</h1>
+              <div class="week-meta-row">
+                <span id="week-progress-text">0 / 0 completed</span>
+                <span id="week-focus-pill" class="pill pill-brand">0m focused</span>
+              </div>
+            </div>
+            <div class="week-nav-controls">
+              <button type="button" id="btn-prev-week" class="btn-secondary btn-inline" aria-label="Previous week">‹ Prev</button>
+              <button type="button" id="btn-this-week" class="btn-secondary btn-inline">Today</button>
+              <button type="button" id="btn-next-week" class="btn-secondary btn-inline" aria-label="Next week">Next ›</button>
+              <button type="button" id="btn-toggle-week-mode" class="btn-secondary btn-inline">Week Overview</button>
+            </div>
+          </div>
+
+          <div class="week-progress-wrap" aria-hidden="true">
+            <div id="week-progress-fill" class="week-progress-fill"></div>
+          </div>
+
+          <div id="week-strip" class="week-strip" role="tablist" aria-label="Days of the week Monday to Sunday"></div>
+        </div>
+      </section>
+
+      <!-- Full Week Overview Card (toggled via "Week Overview") -->
+      <section id="week-overview-card" class="card hidden">
+        <div class="card-body">
+          <div class="top-bar">
+            <div>
+              <h2 class="app-title" style="font-size:1.05rem;">Full Week Overview (Mon – Sun)</h2>
+              <p class="app-subtitle">Click any day to edit its schedule, or tap an item to check it off.</p>
+            </div>
+          </div>
+          <div id="week-overview-grid" class="week-overview-grid"></div>
+        </div>
+      </section>
+
+      <!-- Main 2-Column Workspace: Daily Schedule + Weekly Goals & Notes -->
+      <div class="planner-grid">
+
+        <!-- Left Column: Selected Day Schedule & Timed Tasks -->
+        <div class="planner-col">
+          <section class="card">
+            <div class="accent-strip" style="background-color: var(--brand);" aria-hidden="true"></div>
+            <div class="card-body">
+              <div class="top-bar">
+                <div>
+                  <h2 id="selected-day-title" class="app-title">Saturday, Dec 19</h2>
+                  <p id="selected-day-subtitle" class="app-subtitle">Today · 0 items</p>
+                </div>
+                <div class="top-bar-actions">
+                  <button type="button" id="btn-send-day-timer" class="btn-secondary btn-inline" title="Load today's unchecked tasks into Loop Timer">Load in Timer</button>
+                </div>
+              </div>
+
+              <!-- Add Daily Event / Task Form -->
+              <form id="day-item-form" class="quick-form" novalidate>
+                <div class="quick-form-row">
+                  <input
+                    type="text"
+                    id="day-item-title"
+                    class="flex-grow"
+                    maxlength="120"
+                    placeholder="Add task or appointment for this day…"
+                    aria-label="Daily task or appointment title"
+                  >
+                  <select id="day-item-type" aria-label="Item type">
+                    <option value="task">Task</option>
+                    <option value="event">Appointment</option>
+                  </select>
+                </div>
+                <div class="quick-form-row">
+                  <label class="time-field-wrap">
+                    <span>Start</span>
+                    <input type="time" id="day-item-start" aria-label="Start time (optional)">
+                  </label>
+                  <label class="time-field-wrap">
+                    <span>End</span>
+                    <input type="time" id="day-item-end" aria-label="End time (optional)">
+                  </label>
+                  <label class="time-field-wrap">
+                    <span>Min</span>
+                    <input type="number" id="day-item-dur" min="1" max="480" step="1" placeholder="15" inputmode="numeric" aria-label="Duration in minutes (optional)">
+                  </label>
+                  <div id="day-color-picker" class="color-picker-row" aria-label="Color tag"></div>
+                  <button type="submit" id="day-item-submit" class="btn-primary btn-brand btn-inline" style="margin-left:auto;">+ Add</button>
+                  <button type="button" id="day-item-cancel" class="btn-secondary btn-inline hidden">Cancel</button>
+                </div>
+              </form>
+
+              <div id="day-items-container"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column: Weekly Goals + Weekly Scratchpad -->
+        <div class="planner-col">
+          <section class="card">
+            <div class="accent-strip" style="background-color: var(--emerald);" aria-hidden="true"></div>
+            <div class="card-body">
+              <div class="top-bar">
+                <div>
+                  <h2 class="app-title" style="font-size:1.1rem;">Weekly Goals</h2>
+                  <p id="weekly-goals-subtitle" class="app-subtitle">Key outcomes for this week</p>
+                </div>
+                <span id="weekly-goals-pill" class="pill pill-emerald">0 / 0</span>
+              </div>
+
+              <form id="goal-form" class="quick-form" novalidate>
+                <div class="quick-form-row">
+                  <input
+                    type="text"
+                    id="goal-input"
+                    class="flex-grow"
+                    maxlength="140"
+                    placeholder="Add a weekly goal…"
+                    aria-label="Weekly goal"
+                  >
+                  <button type="submit" class="btn-primary btn-emerald btn-inline">+ Goal</button>
+                </div>
+                <div class="quick-form-row">
+                  <select id="goal-category" aria-label="Goal category" style="font-size:0.78rem; padding:5px 8px;">
+                    <option value="Focus">Focus</option>
+                    <option value="Work">Work</option>
+                    <option value="Study">Study</option>
+                    <option value="Health">Health</option>
+                    <option value="Personal">Personal</option>
+                  </select>
+                  <div id="goal-color-picker" class="color-picker-row" aria-label="Goal color"></div>
+                  <button type="button" id="btn-carry-goals" class="btn-secondary btn-inline hidden" style="margin-left:auto; font-size:0.74rem; padding:5px 9px;" title="Copy unfinished goals to next week">Carry to Next Week →</button>
+                </div>
+              </form>
+
+              <div id="weekly-goals-list" class="item-list"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-body">
+              <div class="top-bar" style="margin-bottom:8px;">
+                <h2 class="section-label" style="margin-bottom:0;">Weekly Scratchpad &amp; Brain Dump</h2>
+                <span id="notes-saved-indicator" class="stat-sub" style="margin-top:0;">Auto-saved</span>
+              </div>
+              <textarea
+                id="weekly-notes-input"
+                class="notes-textarea"
+                placeholder="Park stray thoughts, links, or reminders for this week so they don't break your focus…"
+                aria-label="Weekly scratchpad"
+              ></textarea>
+            </div>
+          </section>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ===================================================================
+         TAB 2: LOOP TIMER (Setup, Active Timer, Set Break, Summary)
+         =================================================================== -->
+    <main id="panel-timer" class="timer-shell hidden" aria-label="Loop Timer">
+
+      <!-- 2.1. SETUP VIEW -->
+      <section id="view-setup" class="card" aria-label="Timer Setup">
+        <div class="accent-strip" aria-hidden="true"></div>
+        <div class="card-body">
+          <div class="top-bar">
+            <div>
+              <h1 class="app-title">Loop Timer</h1>
+              <p class="app-subtitle">Rotating task &amp; focus countdown</p>
+            </div>
+          </div>
+
+          <div class="preset-row" aria-label="Quick presets">
+            <button type="button" class="preset-btn" data-preset="single">Single</button>
+            <button type="button" class="preset-btn" data-preset="ab">A / B Switch</button>
+            <button type="button" class="preset-btn" data-preset="focus">Focus / Break</button>
+            <button type="button" class="preset-btn preset-btn-brand" id="btn-import-today">Import Today&rsquo;s Tasks</button>
+          </div>
+
+          <form id="setup-form" novalidate>
+            <div class="section-label">Tasks</div>
+            <div id="task-list" class="task-list"></div>
+            <button type="button" id="btn-add-task" class="btn-add-task">+ Add Task</button>
+
+            <div class="loop-grid">
+              <div>
+                <label id="label-cycles" class="field-label" for="input-cycles">Cycles per set</label>
+                <input type="number" id="input-cycles" min="1" max="999" step="1" value="3" inputmode="numeric">
+              </div>
+              <div>
+                <label class="field-label" for="input-sets">Sets</label>
+                <input type="number" id="input-sets" min="1" max="999" step="1" value="2" inputmode="numeric">
+              </div>
+            </div>
+
+            <div id="target-summary-bar" class="target-summary-bar"></div>
+
+            <div class="options-list">
+              <label class="option-row" for="opt-pause-sets">
+                <input type="checkbox" id="opt-pause-sets" checked>
+                <span class="option-text">
+                  <span class="option-title">Pause between sets</span>
+                  <span class="option-hint">Wait for &ldquo;Begin New Set&rdquo;</span>
+                </span>
+              </label>
+              <label class="option-row" for="opt-sound">
+                <input type="checkbox" id="opt-sound" checked>
+                <span class="option-text">
+                  <span class="option-title">Play sound cues</span>
+                  <span class="option-hint">Chime at 00:00 and set end</span>
+                </span>
+              </label>
+              <label class="option-row" for="opt-overtime-chime">
+                <input type="checkbox" id="opt-overtime-chime">
+                <span class="option-text">
+                  <span class="option-title">Overtime chime every minute</span>
+                  <span class="option-hint">Gentle reminder past 00:00</span>
+                </span>
+              </label>
+            </div>
+
+            <div id="setup-error" class="error-banner hidden" role="alert"></div>
+
+            <button type="submit" id="btn-start" class="btn-primary">Start Session</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 2.2. ACTIVE TIMER VIEW -->
+      <section id="view-timer" class="card hidden" aria-label="Active Timer">
+        <div class="accent-strip" aria-hidden="true"></div>
+        <div class="card-body">
+          <div class="top-bar">
+            <span id="timer-progress-pill" class="pill pill-neutral">Set 1 / 2 · Cycle 1 / 3</span>
+            <div class="top-bar-actions">
+              <span id="live-balance-pill" class="pill pill-neutral">00:00</span>
+            </div>
+          </div>
+
+          <div id="progress-wrap" class="progress-wrap" aria-hidden="true">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+
+          <div class="active-task-header">
+            <div class="active-task-title-row">
+              <span id="active-task-dot" class="color-dot"></span>
+              <h2 id="active-task-name" class="active-task-name">Task A</h2>
+            </div>
+            <div class="active-task-meta">
+              <span id="active-step-indicator">Step 1 of 2</span>
+              <span id="active-step-sep" aria-hidden="true">·</span>
+              <span id="active-target-badge">Target 01:00</span>
+            </div>
+          </div>
+
+          <div id="last-note-callout" class="note-callout hidden">
+            <strong>Last time: </strong><span id="last-note-text"></span>
+          </div>
+
+          <div id="countdown-display" class="countdown-display" aria-live="off">01:00</div>
+          <div id="status-caption" class="status-caption">Running</div>
+
+          <div id="handoff-wrap" class="handoff-wrap hidden">
+            <input
+              type="text"
+              id="input-handoff"
+              class="handoff-input"
+              maxlength="160"
+              placeholder="Note for next time (optional)…"
+              aria-label="Note for next time"
+            >
+          </div>
+
+          <div id="up-next-line" class="up-next-line"></div>
+
+          <div class="controls-stack">
+            <button type="button" id="btn-next" class="btn-primary">
+              <span id="btn-next-label">Next</span>
+              <span id="btn-next-kbd" class="kbd-pill">Space / Enter</span>
+            </button>
+            <div class="secondary-controls-4">
+              <button type="button" id="btn-pause" class="btn-secondary">
+                <span id="btn-pause-label">Pause</span>
+                <span id="btn-pause-kbd" class="kbd-pill">P</span>
+              </button>
+              <button type="button" id="btn-skip" class="btn-secondary">
+                <span>Skip</span>
+                <span class="kbd-pill">S</span>
+              </button>
+              <button type="button" id="btn-undo" class="btn-secondary" disabled>
+                <span>Undo</span>
+                <span class="kbd-pill">Z</span>
+              </button>
+              <button type="button" id="btn-end" class="btn-secondary">End</button>
+            </div>
+          </div>
+
+          <div id="live-history-section" class="live-history-section hidden">
+            <div class="history-header">
+              <span class="section-label" style="margin-bottom:0;">Completed Steps</span>
+              <span id="live-history-count" class="stat-sub" style="margin-top:0;">0</span>
+            </div>
+            <div id="live-history-list" class="history-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2.3. BETWEEN-SETS CHECKPOINT VIEW -->
+      <section id="view-set-break" class="card is-set-break hidden" aria-label="Set Complete">
+        <div class="accent-strip" aria-hidden="true"></div>
+        <div class="card-body">
+          <div class="top-bar">
+            <span id="break-badge" class="pill pill-emerald">Set 1 of 2 Complete</span>
+          </div>
+
+          <div class="break-hero">
+            <div class="check-circle" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <h2 id="break-heading" class="break-heading">Set 1 Complete</h2>
+            <p class="break-subtitle">Timer is stopped. Start the next set whenever you&rsquo;re ready.</p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">Set Time</div>
+              <div id="break-set-time" class="stat-value">00:00 / 00:00</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Set Balance</div>
+              <div id="break-set-balance" class="stat-value tone-neutral">00:00</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Overall Balance</div>
+              <div id="break-overall-balance" class="stat-value tone-neutral">00:00</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Progress</div>
+              <div id="break-progress-sets" class="stat-value">1 of 2 sets</div>
+              <div id="break-progress-steps" class="stat-sub">6 / 12 steps</div>
+            </div>
+          </div>
+
+          <div class="break-elapsed-wrap">
+            <span id="break-elapsed-pill" class="break-elapsed-pill">Break elapsed: 00:00 · not counted</span>
+          </div>
+
+          <div class="next-set-box">
+            <div id="next-set-label" class="next-set-label">Next up: Set 2 of 2</div>
+            <div id="next-set-task" class="next-set-task"></div>
+            <div id="next-set-note" class="next-set-note hidden"></div>
+          </div>
+
+          <div class="controls-stack">
+            <button type="button" id="btn-begin-set" class="btn-primary btn-emerald">
+              <span>Begin New Set</span>
+              <span class="kbd-pill">Space / Enter</span>
+            </button>
+            <div class="secondary-controls-2">
+              <button type="button" id="btn-break-undo" class="btn-secondary">
+                <span>Undo Last Step</span>
+                <span class="kbd-pill">Z</span>
+              </button>
+              <button type="button" id="btn-break-end" class="btn-secondary">End Session</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2.4. SUMMARY VIEW -->
+      <section id="view-summary" class="card hidden" aria-label="Session Summary">
+        <div class="accent-strip" aria-hidden="true"></div>
+        <div class="card-body">
+          <div class="top-bar">
+            <h2 id="summary-title" class="app-title">Session Complete</h2>
+            <span class="pill pill-emerald">Saved to Review</span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">Total Actual</div>
+              <div id="stat-actual" class="stat-value">00:00</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Total Target</div>
+              <div id="stat-target" class="stat-value">00:00</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Net Balance</div>
+              <div id="stat-balance" class="stat-value tone-neutral">00:00</div>
+              <div id="stat-balance-sub" class="stat-sub">on target</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Steps Done</div>
+              <div id="stat-steps" class="stat-value">0 / 0</div>
+            </div>
+          </div>
+
+          <div id="rest-total-line" class="rest-total-line hidden"></div>
+
+          <div id="breakdown-section" class="breakdown-section hidden">
+            <div class="section-label">By Task</div>
+            <div id="breakdown-list" class="breakdown-list"></div>
+          </div>
+
+          <div class="summary-log-section">
+            <div class="section-label">Session Log</div>
+            <div id="summary-history-list" class="history-list summary-history-list"></div>
+          </div>
+
+          <div class="summary-actions">
+            <button type="button" id="btn-restart" class="btn-primary">Start Again</button>
+            <div class="secondary-controls-2">
+              <button type="button" id="btn-settings" class="btn-secondary">Change Settings</button>
+              <button type="button" id="btn-copy" class="btn-secondary">Copy Summary</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================
+         TAB 3: REVIEW, WEEKLY REFLECTION & BACKUP
+         =================================================================== -->
+    <main id="panel-review" class="planner-stack hidden" aria-label="Weekly Review and Data">
+
+      <!-- Weekly Stats Overview -->
+      <section class="card">
+        <div class="card-body">
+          <div class="top-bar">
+            <div>
+              <h1 id="review-week-title" class="app-title">Weekly Review</h1>
+              <p id="review-week-subtitle" class="app-subtitle">Stats for selected week</p>
+            </div>
+            <div class="week-nav-controls">
+              <button type="button" id="btn-review-prev" class="btn-secondary btn-inline">‹ Prev</button>
+              <button type="button" id="btn-review-today" class="btn-secondary btn-inline">Current Week</button>
+              <button type="button" id="btn-review-next" class="btn-secondary btn-inline">Next ›</button>
+            </div>
+          </div>
+
+          <div class="stats-grid-4">
+            <div class="stat-box">
+              <div class="stat-label">Weekly Goals</div>
+              <div id="rev-goals-val" class="stat-value">0 / 0</div>
+              <div id="rev-goals-sub" class="stat-sub">0% achieved</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Daily Items</div>
+              <div id="rev-tasks-val" class="stat-value">0 / 0</div>
+              <div id="rev-tasks-sub" class="stat-sub">0% done</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Focus Time</div>
+              <div id="rev-focus-val" class="stat-value">0m</div>
+              <div id="rev-focus-sub" class="stat-sub">0 sessions</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Active Streak</div>
+              <div id="rev-streak-val" class="stat-value">0 days</div>
+              <div id="rev-streak-sub" class="stat-sub">consecutive</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="review-grid">
+        <!-- Weekly Reflection -->
+        <section class="card">
+          <div class="card-body">
+            <div class="top-bar">
+              <div>
+                <h2 class="app-title" style="font-size:1.05rem;">Weekly Reflection</h2>
+                <p class="app-subtitle">Saved automatically for this week</p>
+              </div>
+            </div>
+            <div class="reflection-stack">
+              <div>
+                <label class="field-label" for="refl-wins">What went well this week?</label>
+                <textarea id="refl-wins" class="notes-textarea" placeholder="Wins, completed milestones, good habits…"></textarea>
+              </div>
+              <div>
+                <label class="field-label" for="refl-adjust">What will you adjust next week?</label>
+                <textarea id="refl-adjust" class="notes-textarea" placeholder="Blockers, time-estimate tweaks, top focus…"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Saved Focus Sessions + Data Backup -->
+        <div class="planner-col">
+          <section class="card">
+            <div class="card-body">
+              <div class="top-bar">
+                <div>
+                  <h2 class="app-title" style="font-size:1.05rem;">Focus Sessions</h2>
+                  <p class="app-subtitle">Logged Loop Timer sessions in this week</p>
+                </div>
+              </div>
+              <div id="review-sessions-list" class="item-list"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-body">
+              <div class="top-bar" style="margin-bottom:6px;">
+                <h2 class="app-title" style="font-size:1.05rem;">Backup &amp; Storage</h2>
+                <span class="pill pill-neutral">100% Local</span>
+              </div>
+              <p class="backup-note">
+                All your weeks, goals, daily schedules, notes, and timer sessions are saved automatically in your browser. Export a JSON backup anytime to transfer devices or keep a copy.
+              </p>
+              <div class="backup-actions">
+                <button type="button" id="btn-export-data" class="btn-secondary btn-inline">Export Backup (.json)</button>
+                <button type="button" id="btn-import-data" class="btn-secondary btn-inline">Import Backup</button>
+                <input type="file" id="input-import-file" accept=".json,application/json" class="hidden">
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Non-blocking Toast Feedback -->
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         Constants & Accessible Color Palette
+         ===================================================================== */
+      const APP_STORAGE_KEY = 'cadence_app_v1';
+      const LEGACY_TIMER_KEY = 'loop_timer_config_v1';
+      const PALETTE = [
+        '#4f46e5', // Indigo
+        '#0d9488', // Teal
+        '#d97706', // Amber
+        '#e11d48', // Rose
+        '#7c3aed', // Violet
+        '#0284c7'  // Sky
+      ];
+      const TASK_BEEP_FREQS = [587, 659, 523, 740, 494, 698];
+      const ADVANCE_DEBOUNCE_MS = 250;
+      const BREAK_DEBOUNCE_MS = 600;
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      const DOW_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const DOW_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      /* =====================================================================
+         DOM References
+         ===================================================================== */
+      const metaThemeColor = document.getElementById('meta-theme-color');
+      const toastBanner = document.getElementById('toast-banner');
+
+      // Global Navigation & Header
+      const navTabBtns = document.querySelectorAll('.nav-tab');
+      const navTimerDot = document.getElementById('nav-timer-dot');
+      const panelPlanner = document.getElementById('panel-planner');
+      const panelTimer = document.getElementById('panel-timer');
+      const panelReview = document.getElementById('panel-review');
+      const themeToggleBtns = document.querySelectorAll('.js-theme-toggle');
+      const muteToggleBtns = document.querySelectorAll('.js-mute-toggle');
+
+      // Mini-Timer Banner
+      const miniTimerBar = document.getElementById('mini-timer-bar');
+      const miniTimerDot = document.getElementById('mini-timer-dot');
+      const miniTimerTime = document.getElementById('mini-timer-time');
+      const miniTimerTask = document.getElementById('mini-timer-task');
+      const miniTimerStatus = document.getElementById('mini-timer-status');
+
+      // Planner
+      const weekRangeTitle = document.getElementById('week-range-title');
+      const weekProgressText = document.getElementById('week-progress-text');
+      const weekFocusPill = document.getElementById('week-focus-pill');
+      const weekProgressFill = document.getElementById('week-progress-fill');
+      const btnPrevWeek = document.getElementById('btn-prev-week');
+      const btnThisWeek = document.getElementById('btn-this-week');
+      const btnNextWeek = document.getElementById('btn-next-week');
+      const btnToggleWeekMode = document.getElementById('btn-toggle-week-mode');
+      const weekStripEl = document.getElementById('week-strip');
+      const weekOverviewCard = document.getElementById('week-overview-card');
+      const weekOverviewGrid = document.getElementById('week-overview-grid');
+
+      const selectedDayTitle = document.getElementById('selected-day-title');
+      const selectedDaySubtitle = document.getElementById('selected-day-subtitle');
+      const btnSendDayTimer = document.getElementById('btn-send-day-timer');
+      const dayItemForm = document.getElementById('day-item-form');
+      const dayItemTitle = document.getElementById('day-item-title');
+      const dayItemType = document.getElementById('day-item-type');
+      const dayItemStart = document.getElementById('day-item-start');
+      const dayItemEnd = document.getElementById('day-item-end');
+      const dayItemDur = document.getElementById('day-item-dur');
+      const dayColorPicker = document.getElementById('day-color-picker');
+      const dayItemSubmit = document.getElementById('day-item-submit');
+      const dayItemCancel = document.getElementById('day-item-cancel');
+      const dayItemsContainer = document.getElementById('day-items-container');
+
+      const weeklyGoalsSubtitle = document.getElementById('weekly-goals-subtitle');
+      const weeklyGoalsPill = document.getElementById('weekly-goals-pill');
+      const goalForm = document.getElementById('goal-form');
+      const goalInput = document.getElementById('goal-input');
+      const goalCategory = document.getElementById('goal-category');
+      const goalColorPicker = document.getElementById('goal-color-picker');
+      const btnCarryGoals = document.getElementById('btn-carry-goals');
+      const weeklyGoalsList = document.getElementById('weekly-goals-list');
+      const weeklyNotesInput = document.getElementById('weekly-notes-input');
+      const notesSavedIndicator = document.getElementById('notes-saved-indicator');
+
+      // Timer Sub-Views
+      const viewSetup = document.getElementById('view-setup');
+      const viewTimer = document.getElementById('view-timer');
+      const viewSetBreak = document.getElementById('view-set-break');
+      const viewSummary = document.getElementById('view-summary');
+
+      // Timer Setup
+      const setupForm = document.getElementById('setup-form');
+      const presetBtns = document.querySelectorAll('.preset-btn[data-preset]');
+      const btnImportToday = document.getElementById('btn-import-today');
+      const taskListEl = document.getElementById('task-list');
+      const btnAddTask = document.getElementById('btn-add-task');
+      const labelCycles = document.getElementById('label-cycles');
+      const inputCycles = document.getElementById('input-cycles');
+      const inputSets = document.getElementById('input-sets');
+      const targetSummaryBar = document.getElementById('target-summary-bar');
+      const optPauseSets = document.getElementById('opt-pause-sets');
+      const optSound = document.getElementById('opt-sound');
+      const optOvertimeChime = document.getElementById('opt-overtime-chime');
+      const setupError = document.getElementById('setup-error');
+
+      // Active Timer
+      const timerProgressPill = document.getElementById('timer-progress-pill');
+      const liveBalancePill = document.getElementById('live-balance-pill');
+      const progressWrap = document.getElementById('progress-wrap');
+      const progressFill = document.getElementById('progress-fill');
+      const activeTaskDot = document.getElementById('active-task-dot');
+      const activeTaskName = document.getElementById('active-task-name');
+      const activeStepIndicator = document.getElementById('active-step-indicator');
+      const activeStepSep = document.getElementById('active-step-sep');
+      const activeTargetBadge = document.getElementById('active-target-badge');
+      const lastNoteCallout = document.getElementById('last-note-callout');
+      const lastNoteText = document.getElementById('last-note-text');
+      const countdownDisplay = document.getElementById('countdown-display');
+      const statusCaption = document.getElementById('status-caption');
+      const handoffWrap = document.getElementById('handoff-wrap');
+      const inputHandoff = document.getElementById('input-handoff');
+      const upNextLine = document.getElementById('up-next-line');
+      const btnNext = document.getElementById('btn-next');
+      const btnNextLabel = document.getElementById('btn-next-label');
+      const btnNextKbd = document.getElementById('btn-next-kbd');
+      const btnPause = document.getElementById('btn-pause');
+      const btnPauseLabel = document.getElementById('btn-pause-label');
+      const btnPauseKbd = document.getElementById('btn-pause-kbd');
+      const btnSkip = document.getElementById('btn-skip');
+      const btnUndo = document.getElementById('btn-undo');
+      const btnEnd = document.getElementById('btn-end');
+      const liveHistorySection = document.getElementById('live-history-section');
+      const liveHistoryCount = document.getElementById('live-history-count');
+      const liveHistoryList = document.getElementById('live-history-list');
+
+      // Between Sets
+      const breakBadge = document.getElementById('break-badge');
+      const breakHeading = document.getElementById('break-heading');
+      const breakSetTime = document.getElementById('break-set-time');
+      const breakSetBalance = document.getElementById('break-set-balance');
+      const breakOverallBalance = document.getElementById('break-overall-balance');
+      const breakProgressSets = document.getElementById('break-progress-sets');
+      const breakProgressSteps = document.getElementById('break-progress-steps');
+      const breakElapsedPill = document.getElementById('break-elapsed-pill');
+      const nextSetLabel = document.getElementById('next-set-label');
+      const nextSetTask = document.getElementById('next-set-task');
+      const nextSetNote = document.getElementById('next-set-note');
+      const btnBeginSet = document.getElementById('btn-begin-set');
+      const btnBreakUndo = document.getElementById('btn-break-undo');
+      const btnBreakEnd = document.getElementById('btn-break-end');
+
+      // Summary
+      const summaryTitle = document.getElementById('summary-title');
+      const statActual = document.getElementById('stat-actual');
+      const statTarget = document.getElementById('stat-target');
+      const statBalance = document.getElementById('stat-balance');
+      const statBalanceSub = document.getElementById('stat-balance-sub');
+      const statSteps = document.getElementById('stat-steps');
+      const restTotalLine = document.getElementById('rest-total-line');
+      const breakdownSection = document.getElementById('breakdown-section');
+      const breakdownList = document.getElementById('breakdown-list');
+      const summaryHistoryList = document.getElementById('summary-history-list');
+      const btnRestart = document.getElementById('btn-restart');
+      const btnSettings = document.getElementById('btn-settings');
+      const btnCopy = document.getElementById('btn-copy');
+
+      // Review
+      const reviewWeekTitle = document.getElementById('review-week-title');
+      const reviewWeekSubtitle = document.getElementById('review-week-subtitle');
+      const btnReviewPrev = document.getElementById('btn-review-prev');
+      const btnReviewToday = document.getElementById('btn-review-today');
+      const btnReviewNext = document.getElementById('btn-review-next');
+      const revGoalsVal = document.getElementById('rev-goals-val');
+      const revGoalsSub = document.getElementById('rev-goals-sub');
+      const revTasksVal = document.getElementById('rev-tasks-val');
+      const revTasksSub = document.getElementById('rev-tasks-sub');
+      const revFocusVal = document.getElementById('rev-focus-val');
+      const revFocusSub = document.getElementById('rev-focus-sub');
+      const revStreakVal = document.getElementById('rev-streak-val');
+      const revStreakSub = document.getElementById('rev-streak-sub');
+      const reflWins = document.getElementById('refl-wins');
+      const reflAdjust = document.getElementById('refl-adjust');
+      const reviewSessionsList = document.getElementById('review-sessions-list');
+      const btnExportData = document.getElementById('btn-export-data');
+      const btnImportData = document.getElementById('btn-import-data');
+      const inputImportFile = document.getElementById('input-import-file');
+
+      /* =====================================================================
+         Local Date & ISO Week Helpers (Monday = 0 .. Sunday = 6)
+         ===================================================================== */
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function toDateKey(date) {
+        return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate());
+      }
+
+      function parseDateKey(key) {
+        const parts = String(key).split('-').map(Number);
+        return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+      }
+
+      function addDays(date, days) {
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+      }
+
+      function getMondayOfWeek(date) {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const jsDay = d.getDay(); // 0 = Sun, 1 = Mon, ... 6 = Sat
+        const diffToMon = jsDay === 0 ? -6 : (1 - jsDay);
+        return addDays(d, diffToMon);
+      }
+
+      function getMonSunIndex(date) {
+        const jsDay = date.getDay();
+        return jsDay === 0 ? 6 : jsDay - 1;
+      }
+
+      function getISOWeekNumber(date) {
+        const target = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNr = (target.getUTCDay() + 6) % 7;
+        target.setUTCDate(target.getUTCDate() - dayNr + 3);
+        const firstThursday = target.valueOf();
+        target.setUTCMonth(0, 1);
+        if (target.getUTCDay() !== 4) {
+          target.setUTCMonth(0, 1 + ((4 - target.getUTCDay()) + 7) % 7);
+        }
+        return 1 + Math.ceil((firstThursday - target) / 604800000);
+      }
+
+      function formatWeekRange(mondayDate) {
+        const sundayDate = addDays(mondayDate, 6);
+        const wn = getISOWeekNumber(mondayDate);
+        const startStr = MONTHS_SHORT[mondayDate.getMonth()] + ' ' + mondayDate.getDate();
+        let endStr;
+        if (mondayDate.getMonth() === sundayDate.getMonth()) {
+          endStr = String(sundayDate.getDate());
+        } else {
+          endStr = MONTHS_SHORT[sundayDate.getMonth()] + ' ' + sundayDate.getDate();
+        }
+        const yearStr = mondayDate.getFullYear() === sundayDate.getFullYear()
+          ? String(sundayDate.getFullYear())
+          : (mondayDate.getFullYear() + ' / ' + sundayDate.getFullYear());
+        return 'Week ' + wn + ' · ' + startStr + ' – ' + endStr + ', ' + yearStr;
+      }
+
+      function getWeekDates(weekKey) {
+        const mon = parseDateKey(weekKey);
+        const days = [];
+        for (let i = 0; i < 7; i++) {
+          const d = addDays(mon, i);
+          days.push({ date: d, key: toDateKey(d), index: i });
+        }
+        return days;
+      }
+
+      function computeDurationMinutes(startStr, endStr) {
+        if (!startStr || !endStr) return null;
+        const [sh, sm] = startStr.split(':').map(Number);
+        const [eh, em] = endStr.split(':').map(Number);
+        if ([sh, sm, eh, em].some(Number.isNaN)) return null;
+        const diff = (eh * 60 + em) - (sh * 60 + sm);
+        return diff > 0 ? diff : null;
+      }
+
+      function makeUid(prefix) {
+        return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+      }
+
+      /* =====================================================================
+         Unified Application State
+         ===================================================================== */
+      let nextTaskIdCounter = 1;
+      const todayKeyInitial = toDateKey(new Date());
+      const currentWeekKeyInitial = toDateKey(getMondayOfWeek(new Date()));
+
+      const state = {
+        activeTab: 'planner', // 'planner' | 'timer' | 'review'
+        theme: 'light',
+
+        // Planner Navigation & UI State
+        selectedWeekKey: currentWeekKeyInitial,
+        selectedDayKey: todayKeyInitial,
+        showWeekOverview: false,
+        editingDayItemId: null,
+        selectedDayColorIdx: 0,
+        selectedGoalColorIdx: 1,
+
+        // Persisted Planner & Review Store
+        // weeks[weekKey] = { goals: [{id, text, category, colorIndex, done}], notes: '', reflWins: '', reflAdjust: '' }
+        // days[dayKey]   = [{id, title, type: 'task'|'event', startTime, endTime, durationMin, colorIndex, done}]
+        // sessions       = [{id, dateKey, weekKey, timestamp, actualSec, targetSec, netDelta, stepsDone, stepsTotal, taskNames, completedNormally}]
+        planner: {
+          weeks: {},
+          days: {},
+          sessions: []
+        },
+
+        // Loop Timer State Machine ('setup' | 'running' | 'paused' | 'between_sets' | 'summary')
+        phase: 'setup',
+        draftTasks: [],
+        cyclesPerSet: 3,
+        totalSets: 2,
+        pauseBetweenSets: true,
+        soundEnabled: true,
+        overtimeReminder: false,
+
+        // Active Timer Session
+        sessionTasks: [],
+        schedule: [],
+        currentStepIndex: 0,
+        history: [],
+        notes: new Map(),
+        completedNormally: false,
+
+        stepElapsedBeforePauseMs: 0,
+        stepRunStartMs: 0,
+        beepPlayedForStep: false,
+        lastOvertimeChimeMin: 0,
+        timerIntervalId: null,
+
+        completedSetNumber: 0,
+        breakStartMs: 0,
+        breakEnteredAtMs: 0,
+        breakIntervalId: null,
+        totalBreakSec: 0,
+
+        lastActionAtMs: 0,
+        endConfirmTimerId: null,
+        isEndConfirming: false,
+        copyResetTimerId: null,
+        toastTimerId: null,
+        notesSaveTimerId: null
+      };
+
+      /* =====================================================================
+         Safe DOM & SVG Helpers (Zero innerHTML)
+         ===================================================================== */
+      function clearNode(el) {
+        while (el.firstChild) el.removeChild(el.firstChild);
+      }
+
+      function createSvgIcon(size, paths, strokeWidth) {
+        const svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('width', String(size));
+        svg.setAttribute('height', String(size));
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', String(strokeWidth || 2));
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        paths.forEach((def) => {
+          const el = document.createElementNS(SVG_NS, def.tag);
+          Object.keys(def.attrs).forEach((k) => el.setAttribute(k, def.attrs[k]));
+          svg.appendChild(el);
+        });
+        return svg;
+      }
+
+      function buildSunIcon() {
+        return createSvgIcon(17, [
+          { tag: 'circle', attrs: { cx: '12', cy: '12', r: '4' } },
+          { tag: 'path', attrs: { d: 'M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41' } }
+        ]);
+      }
+
+      function buildMoonIcon() {
+        return createSvgIcon(17, [
+          { tag: 'path', attrs: { d: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z' } }
+        ]);
+      }
+
+      function buildSoundOnIcon() {
+        return createSvgIcon(17, [
+          { tag: 'polygon', attrs: { points: '11 5 6 9 2 9 2 15 6 15 11 19 11 5' } },
+          { tag: 'path', attrs: { d: 'M15.54 8.46a5 5 0 0 1 0 7.07' } },
+          { tag: 'path', attrs: { d: 'M19.07 4.93a10 10 0 0 1 0 14.14' } }
+        ]);
+      }
+
+      function buildSoundOffIcon() {
+        return createSvgIcon(17, [
+          { tag: 'polygon', attrs: { points: '11 5 6 9 2 9 2 15 6 15 11 19 11 5' } },
+          { tag: 'line', attrs: { x1: '23', y1: '9', x2: '17', y2: '15' } },
+          { tag: 'line', attrs: { x1: '17', y1: '9', x2: '23', y2: '15' } }
+        ]);
+      }
+
+      function buildCheckIcon(size) {
+        return createSvgIcon(size || 13, [
+          { tag: 'polyline', attrs: { points: '20 6 9 17 4 12' } }
+        ], 2.8);
+      }
+
+      function buildPlayIcon() {
+        return createSvgIcon(14, [
+          { tag: 'polygon', attrs: { points: '6 4 20 12 6 20 6 4' } }
+        ]);
+      }
+
+      function buildEditIcon() {
+        return createSvgIcon(14, [
+          { tag: 'path', attrs: { d: 'M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7' } },
+          { tag: 'path', attrs: { d: 'M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z' } }
+        ]);
+      }
+
+      function buildTrashIcon() {
+        return createSvgIcon(14, [
+          { tag: 'polyline', attrs: { points: '3 6 5 6 21 6' } },
+          { tag: 'path', attrs: { d: 'M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6' } },
+          { tag: 'path', attrs: { d: 'M10 11v6M14 11v6' } }
+        ]);
+      }
+
+      function buildArrowRightIcon() {
+        return createSvgIcon(14, [
+          { tag: 'line', attrs: { x1: '5', y1: '12', x2: '19', y2: '12' } },
+          { tag: 'polyline', attrs: { points: '12 5 19 12 12 19' } }
+        ]);
+      }
+
+      function createDot(color, small) {
+        const dot = document.createElement('span');
+        dot.className = small ? 'color-dot color-dot-sm' : 'color-dot';
+        dot.style.backgroundColor = color;
+        return dot;
+      }
+
+      function showToast(msg) {
+        if (state.toastTimerId !== null) clearTimeout(state.toastTimerId);
+        toastBanner.textContent = msg;
+        toastBanner.classList.add('is-visible');
+        state.toastTimerId = setTimeout(() => {
+          toastBanner.classList.remove('is-visible');
+          state.toastTimerId = null;
+        }, 2300);
+      }
+
+      /* =====================================================================
+         Persistent Storage (Saves Everything Safely on Every Change)
+         ===================================================================== */
+      function ensureWeekData(weekKey) {
+        if (!state.planner.weeks[weekKey]) {
+          state.planner.weeks[weekKey] = {
+            goals: [],
+            notes: '',
+            reflWins: '',
+            reflAdjust: ''
+          };
+        }
+        return state.planner.weeks[weekKey];
+      }
+
+      function ensureDayData(dayKey) {
+        if (!Array.isArray(state.planner.days[dayKey])) {
+          state.planner.days[dayKey] = [];
+        }
+        return state.planner.days[dayKey];
+      }
+
+      function saveAppData() {
+        try {
+          const payload = {
+            version: 1,
+            theme: state.theme,
+            timerConfig: {
+              tasks: state.draftTasks.map((t) => ({
+                name: t.name,
+                minutes: t.minutes,
+                seconds: t.seconds,
+                colorIndex: t.colorIndex
+              })),
+              cyclesPerSet: inputCycles.value,
+              sets: inputSets.value,
+              pauseBetweenSets: optPauseSets.checked,
+              soundEnabled: state.soundEnabled,
+              overtimeReminder: optOvertimeChime.checked
+            },
+            planner: state.planner
+          };
+          localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {
+          // Ignore storage quota or sandbox errors gracefully
+        }
+      }
+
+      function applyTimerConfigObject(cfg) {
+        if (!cfg || !Array.isArray(cfg.tasks) || cfg.tasks.length === 0) return false;
+        state.draftTasks = cfg.tasks.map((t, idx) => ({
+          id: 'task-' + (nextTaskIdCounter++),
+          name: typeof t.name === 'string' ? t.name : ('Task ' + (idx + 1)),
+          minutes: t.minutes !== undefined ? String(t.minutes) : '1',
+          seconds: t.seconds !== undefined ? String(t.seconds) : '0',
+          colorIndex: Number.isInteger(t.colorIndex) && t.colorIndex >= 0
+            ? t.colorIndex % PALETTE.length
+            : idx % PALETTE.length
+        }));
+        if (cfg.cyclesPerSet !== undefined) inputCycles.value = String(cfg.cyclesPerSet);
+        if (cfg.sets !== undefined) inputSets.value = String(cfg.sets);
+        if (typeof cfg.pauseBetweenSets === 'boolean') optPauseSets.checked = cfg.pauseBetweenSets;
+        if (typeof cfg.soundEnabled === 'boolean') {
+          state.soundEnabled = cfg.soundEnabled;
+          optSound.checked = cfg.soundEnabled;
+        }
+        if (typeof cfg.overtimeReminder === 'boolean') optOvertimeChime.checked = cfg.overtimeReminder;
+        return true;
+      }
+
+      function loadAppData() {
+        let timerLoaded = false;
+        try {
+          const raw = localStorage.getItem(APP_STORAGE_KEY);
+          if (raw) {
+            const data = JSON.parse(raw);
+            if (data && typeof data === 'object') {
+              if (data.theme === 'dark' || data.theme === 'light') {
+                state.theme = data.theme;
+              }
+              if (data.timerConfig) {
+                timerLoaded = applyTimerConfigObject(data.timerConfig);
+              }
+              if (data.planner && typeof data.planner === 'object') {
+                state.planner.weeks = (data.planner.weeks && typeof data.planner.weeks === 'object') ? data.planner.weeks : {};
+                state.planner.days = (data.planner.days && typeof data.planner.days === 'object') ? data.planner.days : {};
+                state.planner.sessions = Array.isArray(data.planner.sessions) ? data.planner.sessions : [];
+              }
+              return timerLoaded;
+            }
+          }
+          // Migrate legacy Loop Timer settings if user upgraded from earlier version
+          const legacyRaw = localStorage.getItem(LEGACY_TIMER_KEY);
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            if (legacy.theme === 'dark' || legacy.theme === 'light') state.theme = legacy.theme;
+            timerLoaded = applyTimerConfigObject(legacy);
+          }
+        } catch (e) {}
+        return timerLoaded;
+      }
+
+      /* =====================================================================
+         Tab Switching, Theme, Mute & Document Title
+         ===================================================================== */
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        navTabBtns.forEach((btn) => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-tab') === tabName);
+        });
+        panelPlanner.classList.toggle('hidden', tabName !== 'planner');
+        panelTimer.classList.toggle('hidden', tabName !== 'timer');
+        panelReview.classList.toggle('hidden', tabName !== 'review');
+
+        if (tabName === 'planner') {
+          renderPlanner();
+        } else if (tabName === 'review') {
+          renderReview();
+        }
+        updateMiniTimerBar();
+        updateDocumentTitle();
+      }
+
+      function updateDocumentTitle() {
+        if (state.phase === 'running' || state.phase === 'paused') {
+          const step = state.schedule[state.currentStepIndex];
+          if (step) {
+            const display = computeDisplayState(step.targetSec, getCurrentElapsedMs());
+            document.title = (state.phase === 'paused' ? 'Paused' : display.formatted) + ' · ' + step.taskName + ' – Cadence';
+            return;
+          }
+        } else if (state.phase === 'between_sets') {
+          document.title = 'Set ' + state.completedSetNumber + ' Done – Cadence';
+          return;
+        }
+        document.title = 'Cadence – Weekly Planner & Loop Timer';
+      }
+
+      function updateMiniTimerBar() {
+        const isActivePhase = state.phase === 'running' || state.phase === 'paused' || state.phase === 'between_sets';
+        navTimerDot.classList.toggle('hidden', !isActivePhase);
+
+        const showBanner = isActivePhase && state.activeTab !== 'timer';
+        miniTimerBar.classList.toggle('hidden', !showBanner);
+
+        if (!isActivePhase) {
+          navTimerDot.classList.remove('is-overtime');
+          miniTimerBar.classList.remove('is-overtime');
+          return;
+        }
+
+        if (state.phase === 'between_sets') {
+          miniTimerDot.style.backgroundColor = '#059669';
+          const elapsedSec = Math.max(0, Math.floor((Date.now() - state.breakStartMs) / 1000));
+          miniTimerTime.textContent = formatTime(elapsedSec);
+          miniTimerTask.textContent = 'Set ' + state.completedSetNumber + ' Complete';
+          miniTimerStatus.textContent = 'Ready for next set';
+          miniTimerBar.classList.remove('is-overtime');
+          navTimerDot.classList.remove('is-overtime');
+          return;
+        }
+
+        const step = state.schedule[state.currentStepIndex];
+        if (!step) return;
+        const display = computeDisplayState(step.targetSec, getCurrentElapsedMs());
+        miniTimerDot.style.backgroundColor = display.isOvertime ? '#dc2626' : step.taskColor;
+        miniTimerTime.textContent = display.formatted;
+        miniTimerTask.textContent = step.taskName;
+        miniTimerStatus.textContent = state.phase === 'paused' ? 'Paused' : (display.isOvertime ? 'Overtime' : 'Running');
+        miniTimerBar.classList.toggle('is-overtime', display.isOvertime);
+        navTimerDot.classList.toggle('is-overtime', display.isOvertime);
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const isDark = state.theme === 'dark';
+        if (metaThemeColor) {
+          metaThemeColor.setAttribute('content', isDark ? '#0b1120' : '#f4f5f7');
+        }
+        const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+        themeToggleBtns.forEach((btn) => {
+          clearNode(btn);
+          btn.appendChild(isDark ? buildSunIcon() : buildMoonIcon());
+          btn.title = label;
+          btn.setAttribute('aria-label', label);
+        });
+      }
+
+      function toggleTheme() {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        saveAppData();
+      }
+
+      function updateMuteUI() {
+        const label = state.soundEnabled ? 'Mute sound' : 'Unmute sound';
+        muteToggleBtns.forEach((btn) => {
+          clearNode(btn);
+          btn.appendChild(state.soundEnabled ? buildSoundOnIcon() : buildSoundOffIcon());
+          btn.title = label;
+          btn.setAttribute('aria-label', label);
+        });
+      }
+
+      function toggleMute() {
+        state.soundEnabled = !state.soundEnabled;
+        optSound.checked = state.soundEnabled;
+        if (state.soundEnabled) unlockAudio();
+        updateMuteUI();
+        saveAppData();
+      }
+
+      /* =====================================================================
+         PLANNER: Color Swatches, Week Navigation, Goals & Daily Schedule
+         ===================================================================== */
+      function renderColorPicker(containerEl, selectedIdx, onSelect) {
+        clearNode(containerEl);
+        PALETTE.forEach((color, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'swatch-btn' + (idx === selectedIdx ? ' is-selected' : '');
+          btn.style.backgroundColor = color;
+          btn.title = 'Select color';
+          btn.setAttribute('aria-label', 'Select color ' + (idx + 1));
+          btn.addEventListener('click', () => onSelect(idx));
+          containerEl.appendChild(btn);
+        });
+      }
+
+      function shiftWeek(deltaWeeks) {
+        const currentMon = parseDateKey(state.selectedWeekKey);
+        const targetMon = addDays(currentMon, deltaWeeks * 7);
+        const newWeekKey = toDateKey(targetMon);
+        state.selectedWeekKey = newWeekKey;
+
+        // Keep same day-of-week index when browsing weeks, or snap to today if returning to current week
+        const todayKey = toDateKey(new Date());
+        const currentWeekKey = toDateKey(getMondayOfWeek(new Date()));
+        if (newWeekKey === currentWeekKey) {
+          state.selectedDayKey = todayKey;
+        } else {
+          const oldDayIdx = getMonSunIndex(parseDateKey(state.selectedDayKey));
+          state.selectedDayKey = toDateKey(addDays(targetMon, oldDayIdx));
+        }
+
+        cancelEditDayItem();
+        if (state.activeTab === 'planner') renderPlanner();
+        if (state.activeTab === 'review') renderReview();
+      }
+
+      function jumpToCurrentWeek() {
+        const now = new Date();
+        state.selectedWeekKey = toDateKey(getMondayOfWeek(now));
+        state.selectedDayKey = toDateKey(now);
+        cancelEditDayItem();
+        if (state.activeTab === 'planner') renderPlanner();
+        if (state.activeTab === 'review') renderReview();
+      }
+
+      function getWeekStats(weekKey) {
+        const weekData = ensureWeekData(weekKey);
+        const days = getWeekDates(weekKey);
+
+        const totalGoals = weekData.goals.length;
+        const doneGoals = weekData.goals.filter((g) => g.done).length;
+
+        let totalDaily = 0;
+        let doneDaily = 0;
+        days.forEach((d) => {
+          const items = ensureDayData(d.key);
+          totalDaily += items.length;
+          doneDaily += items.filter((it) => it.done).length;
+        });
+
+        const weekSessions = state.planner.sessions.filter((s) => s.weekKey === weekKey);
+        const focusSec = weekSessions.reduce((sum, s) => sum + (s.actualSec || 0), 0);
+
+        return {
+          totalGoals,
+          doneGoals,
+          totalDaily,
+          doneDaily,
+          totalCombined: totalGoals + totalDaily,
+          doneCombined: doneGoals + doneDaily,
+          focusSec,
+          sessions: weekSessions
+        };
+      }
+
+      function formatFocusShort(sec) {
+        const totalMin = Math.round(sec / 60);
+        if (totalMin < 60) return totalMin + 'm';
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        return m > 0 ? (h + 'h ' + m + 'm') : (h + 'h');
+      }
+
+      function sortDayItems(items) {
+        return items.slice().sort((a, b) => {
+          const aHas = Boolean(a.startTime);
+          const bHas = Boolean(b.startTime);
+          if (aHas && bHas) return a.startTime.localeCompare(b.startTime);
+          if (aHas) return -1;
+          if (bHas) return 1;
+          return 0;
+        });
+      }
+
+      function renderPlanner() {
+        const monDate = parseDateKey(state.selectedWeekKey);
+        const todayKey = toDateKey(new Date());
+        const days = getWeekDates(state.selectedWeekKey);
+        const stats = getWeekStats(state.selectedWeekKey);
+
+        // Week Header
+        weekRangeTitle.textContent = formatWeekRange(monDate);
+        const pct = stats.totalCombined > 0 ? Math.round((stats.doneCombined / stats.totalCombined) * 100) : 0;
+        weekProgressText.textContent = stats.doneCombined + ' / ' + stats.totalCombined + ' completed (' + pct + '%)';
+        weekProgressFill.style.width = pct + '%';
+        weekFocusPill.textContent = formatFocusShort(stats.focusSec) + ' focused';
+
+        // 7-Day Strip (Mon–Sun)
+        clearNode(weekStripEl);
+        days.forEach((d) => {
+          const items = ensureDayData(d.key);
+          const doneCount = items.filter((it) => it.done).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'day-chip';
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', String(d.key === state.selectedDayKey));
+
+          if (d.key === todayKey) btn.classList.add('is-today');
+          if (d.key === state.selectedDayKey) btn.classList.add('is-selected');
+
+          const dowEl = document.createElement('span');
+          dowEl.className = 'day-chip-dow';
+          dowEl.textContent = DOW_SHORT[d.index];
+
+          const numEl = document.createElement('span');
+          numEl.className = 'day-chip-num';
+          numEl.textContent = String(d.date.getDate());
+
+          const dotsWrap = document.createElement('span');
+          dotsWrap.className = 'day-chip-dots';
+          items.slice(0, 4).forEach((it) => {
+            const dot = document.createElement('span');
+            dot.className = 'day-chip-dot';
+            dot.style.backgroundColor = it.done ? '#10b981' : PALETTE[it.colorIndex % PALETTE.length];
+            if (d.key === state.selectedDayKey && !it.done) {
+              dot.style.opacity = '0.9';
+            }
+            dotsWrap.appendChild(dot);
+          });
+
+          const countEl = document.createElement('span');
+          countEl.className = 'day-chip-count';
+          countEl.textContent = items.length > 0 ? (doneCount + '/' + items.length) : '—';
+
+          btn.appendChild(dowEl);
+          btn.appendChild(numEl);
+          btn.appendChild(dotsWrap);
+          btn.appendChild(countEl);
+
+          btn.addEventListener('click', () => {
+            state.selectedDayKey = d.key;
+            cancelEditDayItem();
+            renderPlanner();
+          });
+          weekStripEl.appendChild(btn);
+        });
+
+        // Full Week Overview toggle
+        btnToggleWeekMode.textContent = state.showWeekOverview ? 'Hide Overview' : 'Week Overview';
+        weekOverviewCard.classList.toggle('hidden', !state.showWeekOverview);
+        if (state.showWeekOverview) {
+          renderWeekOverview(days, todayKey);
+        }
+
+        // Render Color Pickers
+        renderColorPicker(dayColorPicker, state.selectedDayColorIdx, (idx) => {
+          state.selectedDayColorIdx = idx;
+          renderColorPicker(dayColorPicker, state.selectedDayColorIdx, arguments.callee);
+        });
+        renderColorPicker(goalColorPicker, state.selectedGoalColorIdx, (idx) => {
+          state.selectedGoalColorIdx = idx;
+          renderColorPicker(goalColorPicker, state.selectedGoalColorIdx, arguments.callee);
+        });
+
+        renderSelectedDay(todayKey);
+        renderWeeklyGoals();
+        renderWeeklyNotes();
+      }
+
+      function renderWeekOverview(days, todayKey) {
+        clearNode(weekOverviewGrid);
+        days.forEach((d) => {
+          const card = document.createElement('div');
+          card.className = 'overview-day-card' + (d.key === todayKey ? ' is-today' : '');
+
+          const header = document.createElement('div');
+          header.className = 'overview-day-header';
+          const titleSpan = document.createElement('span');
+          titleSpan.textContent = DOW_SHORT[d.index] + ', ' + MONTHS_SHORT[d.date.getMonth()] + ' ' + d.date.getDate();
+          const badgeSpan = document.createElement('span');
+          badgeSpan.className = 'stat-sub';
+          badgeSpan.style.marginTop = '0';
+          const items = sortDayItems(ensureDayData(d.key));
+          badgeSpan.textContent = items.length > 0
+            ? (items.filter((i) => i.done).length + '/' + items.length)
+            : 'Free';
+          header.appendChild(titleSpan);
+          header.appendChild(badgeSpan);
+          header.addEventListener('click', () => {
+            state.selectedDayKey = d.key;
+            cancelEditDayItem();
+            renderPlanner();
+          });
+          card.appendChild(header);
+
+          if (items.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'stat-sub';
+            empty.textContent = 'No items scheduled';
+            card.appendChild(empty);
+          } else {
+            items.forEach((item) => {
+              const row = document.createElement('div');
+              row.className = 'overview-mini-item' + (item.done ? ' is-done' : '');
+              row.appendChild(createDot(PALETTE[item.colorIndex % PALETTE.length], true));
+              if (item.startTime) {
+                const t = document.createElement('span');
+                t.className = 'overview-mini-time';
+                t.textContent = item.startTime;
+                row.appendChild(t);
+              }
+              const txt = document.createElement('span');
+              txt.className = 'overview-mini-text';
+              txt.textContent = item.title;
+              row.appendChild(txt);
+              row.addEventListener('click', () => {
+                item.done = !item.done;
+                saveAppData();
+                renderPlanner();
+              });
+              card.appendChild(row);
+            });
+          }
+
+          weekOverviewGrid.appendChild(card);
+        });
+      }
+
+      function renderSelectedDay(todayKey) {
+        const d = parseDateKey(state.selectedDayKey);
+        const dowIdx = getMonSunIndex(d);
+        const items = sortDayItems(ensureDayData(state.selectedDayKey));
+        const doneCount = items.filter((it) => it.done).length;
+
+        selectedDayTitle.textContent = DOW_LONG[dowIdx] + ', ' + MONTHS_SHORT[d.getMonth()] + ' ' + d.getDate();
+        const isToday = state.selectedDayKey === todayKey;
+        const countText = items.length === 0
+          ? 'No tasks or appointments yet'
+          : (doneCount + ' of ' + items.length + ' completed');
+        selectedDaySubtitle.textContent = (isToday ? 'Today · ' : '') + countText;
+
+        btnSendDayTimer.disabled = items.filter((it) => !it.done).length === 0;
+
+        clearNode(dayItemsContainer);
+        if (items.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'Plan this day by adding timed appointments or focus tasks above.';
+          dayItemsContainer.appendChild(empty);
+          return;
+        }
+
+        const timed = items.filter((it) => Boolean(it.startTime));
+        const untimed = items.filter((it) => !it.startTime);
+
+        if (timed.length > 0) {
+          const lbl = document.createElement('div');
+          lbl.className = 'sub-group-label';
+          lbl.textContent = 'Time-Blocked Schedule';
+          dayItemsContainer.appendChild(lbl);
+
+          const list = document.createElement('div');
+          list.className = 'item-list';
+          timed.forEach((item) => list.appendChild(buildDayItemRow(item)));
+          dayItemsContainer.appendChild(list);
+        }
+
+        if (untimed.length > 0) {
+          const lbl = document.createElement('div');
+          lbl.className = 'sub-group-label';
+          lbl.textContent = timed.length > 0 ? 'Anytime Tasks' : 'Daily Tasks';
+          dayItemsContainer.appendChild(lbl);
+
+          const list = document.createElement('div');
+          list.className = 'item-list';
+          untimed.forEach((item) => list.appendChild(buildDayItemRow(item)));
+          dayItemsContainer.appendChild(list);
+        }
+      }
+
+      function buildDayItemRow(item) {
+        const row = document.createElement('div');
+        row.className = 'planner-item' + (item.done ? ' is-done' : '');
+        row.style.setProperty('--item-color', PALETTE[item.colorIndex % PALETTE.length]);
+
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = 'check-toggle' + (item.done ? ' is-checked' : '');
+        checkBtn.setAttribute('aria-label', item.done ? 'Mark as not done' : 'Mark as done');
+        if (item.done) checkBtn.appendChild(buildCheckIcon(13));
+        checkBtn.addEventListener('click', () => {
+          item.done = !item.done;
+          saveAppData();
+          renderPlanner();
+        });
+
+        const content = document.createElement('div');
+        content.className = 'item-content';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'item-title';
+        titleEl.textContent = item.title;
+        content.appendChild(titleEl);
+
+        const meta = document.createElement('div');
+        meta.className = 'item-meta';
+
+        if (item.startTime) {
+          const timeTag = document.createElement('span');
+          timeTag.className = 'item-time-tag';
+          timeTag.textContent = item.endTime ? (item.startTime + ' – ' + item.endTime) : item.startTime;
+          meta.appendChild(timeTag);
+        }
+
+        const dur = item.durationMin || computeDurationMinutes(item.startTime, item.endTime);
+        if (dur) {
+          const durSpan = document.createElement('span');
+          durSpan.textContent = dur + ' min';
+          meta.appendChild(durSpan);
+        }
+
+        const typePill = document.createElement('span');
+        typePill.className = 'pill ' + (item.type === 'event' ? 'pill-amber' : 'pill-neutral');
+        typePill.style.padding = '1px 7px';
+        typePill.style.fontSize = '0.68rem';
+        typePill.textContent = item.type === 'event' ? 'Appointment' : 'Task';
+        meta.appendChild(typePill);
+
+        content.appendChild(meta);
+
+        const actions = document.createElement('div');
+        actions.className = 'item-actions';
+
+        // Run in Loop Timer button
+        const focusBtn = document.createElement('button');
+        focusBtn.type = 'button';
+        focusBtn.className = 'icon-btn icon-btn-sm';
+        focusBtn.title = 'Focus on this in Loop Timer';
+        focusBtn.setAttribute('aria-label', 'Focus on this in Loop Timer');
+        focusBtn.appendChild(buildPlayIcon());
+        focusBtn.addEventListener('click', () => {
+          sendSingleTaskToTimer(item.title, dur || 15, item.colorIndex);
+        });
+
+        // Move to Tomorrow button
+        const moveBtn = document.createElement('button');
+        moveBtn.type = 'button';
+        moveBtn.className = 'icon-btn icon-btn-sm';
+        moveBtn.title = 'Move to next day';
+        moveBtn.setAttribute('aria-label', 'Move to next day');
+        moveBtn.appendChild(buildArrowRightIcon());
+        moveBtn.addEventListener('click', () => moveDayItemToNextDay(item.id));
+
+        // Edit button
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'icon-btn icon-btn-sm';
+        editBtn.title = 'Edit item';
+        editBtn.setAttribute('aria-label', 'Edit item');
+        editBtn.appendChild(buildEditIcon());
+        editBtn.addEventListener('click', () => startEditDayItem(item));
+
+        // Delete button
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'icon-btn icon-btn-sm icon-btn-danger';
+        delBtn.title = 'Delete item';
+        delBtn.setAttribute('aria-label', 'Delete item');
+        delBtn.appendChild(buildTrashIcon());
+        delBtn.addEventListener('click', () => deleteDayItem(item.id));
+
+        actions.appendChild(focusBtn);
+        actions.appendChild(moveBtn);
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
+        row.appendChild(checkBtn);
+        row.appendChild(content);
+        row.appendChild(actions);
+        return row;
+      }
+
+      function startEditDayItem(item) {
+        state.editingDayItemId = item.id;
+        dayItemTitle.value = item.title;
+        dayItemType.value = item.type || 'task';
+        dayItemStart.value = item.startTime || '';
+        dayItemEnd.value = item.endTime || '';
+        dayItemDur.value = item.durationMin ? String(item.durationMin) : '';
+        state.selectedDayColorIdx = item.colorIndex % PALETTE.length;
+        renderColorPicker(dayColorPicker, state.selectedDayColorIdx, (idx) => {
+          state.selectedDayColorIdx = idx;
+          renderColorPicker(dayColorPicker, state.selectedDayColorIdx, arguments.callee);
+        });
+        dayItemSubmit.textContent = 'Save';
+        dayItemCancel.classList.remove('hidden');
+        dayItemTitle.focus();
+      }
+
+      function cancelEditDayItem() {
+        state.editingDayItemId = null;
+        dayItemTitle.value = '';
+        dayItemStart.value = '';
+        dayItemEnd.value = '';
+        dayItemDur.value = '';
+        dayItemSubmit.textContent = '+ Add';
+        dayItemCancel.classList.add('hidden');
+      }
+
+      function handleDayItemSubmit(e) {
+        e.preventDefault();
+        const title = dayItemTitle.value.trim();
+        if (!title) {
+          dayItemTitle.focus();
+          return;
+        }
+        const type = dayItemType.value === 'event' ? 'event' : 'task';
+        const startTime = dayItemStart.value || '';
+        const endTime = dayItemEnd.value || '';
+        const rawDur = parseInt(dayItemDur.value, 10);
+        const durationMin = (!Number.isNaN(rawDur) && rawDur >= 1)
+          ? Math.min(480, rawDur)
+          : computeDurationMinutes(startTime, endTime);
+
+        const list = ensureDayData(state.selectedDayKey);
+        if (state.editingDayItemId) {
+          const existing = list.find((it) => it.id === state.editingDayItemId);
+          if (existing) {
+            existing.title = title;
+            existing.type = type;
+            existing.startTime = startTime;
+            existing.endTime = endTime;
+            existing.durationMin = durationMin || null;
+            existing.colorIndex = state.selectedDayColorIdx;
+          }
+          cancelEditDayItem();
+          showToast('Updated item');
+        } else {
+          list.push({
+            id: makeUid('day'),
+            title,
+            type,
+            startTime,
+            endTime,
+            durationMin: durationMin || null,
+            colorIndex: state.selectedDayColorIdx,
+            done: false
+          });
+          cancelEditDayItem();
+        }
+        saveAppData();
+        renderPlanner();
+      }
+
+      function deleteDayItem(itemId) {
+        const list = ensureDayData(state.selectedDayKey);
+        state.planner.days[state.selectedDayKey] = list.filter((it) => it.id !== itemId);
+        if (state.editingDayItemId === itemId) cancelEditDayItem();
+        saveAppData();
+        renderPlanner();
+      }
+
+      function moveDayItemToNextDay(itemId) {
+        const list = ensureDayData(state.selectedDayKey);
+        const idx = list.findIndex((it) => it.id === itemId);
+        if (idx === -1) return;
+        const [item] = list.splice(idx, 1);
+        const nextDayKey = toDateKey(addDays(parseDateKey(state.selectedDayKey), 1));
+        ensureDayData(nextDayKey).push(item);
+        saveAppData();
+        renderPlanner();
+        showToast('Moved to next day');
+      }
+
+      function renderWeeklyGoals() {
+        const weekData = ensureWeekData(state.selectedWeekKey);
+        const goals = weekData.goals;
+        const doneCount = goals.filter((g) => g.done).length;
+        const undoneCount = goals.length - doneCount;
+
+        weeklyGoalsPill.textContent = doneCount + ' / ' + goals.length;
+        weeklyGoalsSubtitle.textContent = goals.length === 0
+          ? 'Define your key outcomes for Mon – Sun'
+          : (doneCount === goals.length ? 'All weekly goals achieved!' : (undoneCount + ' remaining this week'));
+
+        btnCarryGoals.classList.toggle('hidden', undoneCount === 0);
+
+        clearNode(weeklyGoalsList);
+        if (goals.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'No weekly goals yet. Add 2–4 big outcomes you want to hit this week.';
+          weeklyGoalsList.appendChild(empty);
+          return;
+        }
+
+        goals.forEach((goal) => {
+          const row = document.createElement('div');
+          row.className = 'planner-item' + (goal.done ? ' is-done' : '');
+          row.style.setProperty('--item-color', PALETTE[goal.colorIndex % PALETTE.length]);
+
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.className = 'check-toggle' + (goal.done ? ' is-checked' : '');
+          checkBtn.setAttribute('aria-label', goal.done ? 'Mark goal incomplete' : 'Mark goal achieved');
+          if (goal.done) checkBtn.appendChild(buildCheckIcon(13));
+          checkBtn.addEventListener('click', () => {
+            goal.done = !goal.done;
+            saveAppData();
+            renderPlanner();
+          });
+
+          const content = document.createElement('div');
+          content.className = 'item-content';
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'item-title';
+          titleEl.textContent = goal.text;
+          content.appendChild(titleEl);
+
+          const meta = document.createElement('div');
+          meta.className = 'item-meta';
+          const catPill = document.createElement('span');
+          catPill.className = 'pill pill-neutral';
+          catPill.style.padding = '1px 7px';
+          catPill.style.fontSize = '0.68rem';
+          catPill.textContent = goal.category || 'Focus';
+          meta.appendChild(catPill);
+
+          const statusSpan = document.createElement('span');
+          statusSpan.textContent = goal.done ? 'Achieved' : 'In progress';
+          meta.appendChild(statusSpan);
+          content.appendChild(meta);
+
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+
+          const focusBtn = document.createElement('button');
+          focusBtn.type = 'button';
+          focusBtn.className = 'icon-btn icon-btn-sm';
+          focusBtn.title = 'Work on this goal in Loop Timer';
+          focusBtn.setAttribute('aria-label', 'Work on this goal in Loop Timer');
+          focusBtn.appendChild(buildPlayIcon());
+          focusBtn.addEventListener('click', () => {
+            sendSingleTaskToTimer(goal.text, 15, goal.colorIndex);
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'icon-btn icon-btn-sm icon-btn-danger';
+          delBtn.title = 'Delete goal';
+          delBtn.setAttribute('aria-label', 'Delete goal');
+          delBtn.appendChild(buildTrashIcon());
+          delBtn.addEventListener('click', () => {
+            weekData.goals = weekData.goals.filter((g) => g.id !== goal.id);
+            saveAppData();
+            renderPlanner();
+          });
+
+          actions.appendChild(focusBtn);
+          actions.appendChild(delBtn);
+
+          row.appendChild(checkBtn);
+          row.appendChild(content);
+          row.appendChild(actions);
+          weeklyGoalsList.appendChild(row);
+        });
+      }
+
+      function handleGoalSubmit(e) {
+        e.preventDefault();
+        const text = goalInput.value.trim();
+        if (!text) {
+          goalInput.focus();
+          return;
+        }
+        const weekData = ensureWeekData(state.selectedWeekKey);
+        weekData.goals.push({
+          id: makeUid('goal'),
+          text,
+          category: goalCategory.value || 'Focus',
+          colorIndex: state.selectedGoalColorIdx,
+          done: false
+        });
+        goalInput.value = '';
+        saveAppData();
+        renderPlanner();
+      }
+
+      function carryUnfinishedGoalsToNextWeek() {
+        const currentWeek = ensureWeekData(state.selectedWeekKey);
+        const unfinished = currentWeek.goals.filter((g) => !g.done);
+        if (unfinished.length === 0) return;
+
+        const nextWeekKey = toDateKey(addDays(parseDateKey(state.selectedWeekKey), 7));
+        const nextWeek = ensureWeekData(nextWeekKey);
+        let copied = 0;
+        unfinished.forEach((g) => {
+          const alreadyExists = nextWeek.goals.some((ng) => ng.text.toLowerCase() === g.text.toLowerCase());
+          if (!alreadyExists) {
+            nextWeek.goals.push({
+              id: makeUid('goal'),
+              text: g.text,
+              category: g.category,
+              colorIndex: g.colorIndex,
+              done: false
+            });
+            copied += 1;
+          }
+        });
+        saveAppData();
+        showToast(copied > 0 ? ('Copied ' + copied + ' goal(s) to next week') : 'Already in next week');
+      }
+
+      function renderWeeklyNotes() {
+        const weekData = ensureWeekData(state.selectedWeekKey);
+        weeklyNotesInput.value = weekData.notes || '';
+      }
+
+      /* =====================================================================
+         Planner <-> Loop Timer Bridge
+         ===================================================================== */
+      function sendSingleTaskToTimer(title, durationMin, colorIndex) {
+        if (state.phase === 'running' || state.phase === 'paused' || state.phase === 'between_sets') {
+          showToast('Finish or end your active timer session first');
+          return;
+        }
+        state.draftTasks = [makeDraftTask(title, durationMin || 15, 0, colorIndex % PALETTE.length)];
+        inputCycles.value = '2';
+        inputSets.value = '1';
+        renderTaskList();
+        updateTargetSummary();
+        saveAppData();
+        setPhase('setup');
+        switchTab('timer');
+        showToast('Loaded "' + title + '" into Loop Timer');
+      }
+
+      function importDayTasksToTimer(dayKey) {
+        if (state.phase === 'running' || state.phase === 'paused' || state.phase === 'between_sets') {
+          showToast('Finish or end your active timer session first');
+          return;
+        }
+        const items = sortDayItems(ensureDayData(dayKey)).filter((it) => !it.done);
+        if (items.length === 0) {
+          showToast('No unchecked tasks on that day to import');
+          return;
+        }
+        state.draftTasks = items.slice(0, 8).map((it) => {
+          const dur = it.durationMin || computeDurationMinutes(it.startTime, it.endTime) || 15;
+          return makeDraftTask(it.title, dur, 0, it.colorIndex % PALETTE.length);
+        });
+        inputCycles.value = '1';
+        inputSets.value = '1';
+        renderTaskList();
+        updateTargetSummary();
+        saveAppData();
+        setPhase('setup');
+        switchTab('timer');
+        showToast('Imported ' + state.draftTasks.length + ' task(s) into Loop Timer');
+      }
+
+      /* =====================================================================
+         REVIEW, STREAK & BACKUP LOGIC
+         ===================================================================== */
+      function computeActiveStreak() {
+        const activeDates = new Set();
+        Object.keys(state.planner.days).forEach((dayKey) => {
+          const list = state.planner.days[dayKey];
+          if (Array.isArray(list) && list.some((it) => it.done)) {
+            activeDates.add(dayKey);
+          }
+        });
+        state.planner.sessions.forEach((s) => {
+          if (s.dateKey) activeDates.add(s.dateKey);
+        });
+
+        let streak = 0;
+        let cursor = new Date();
+        // If today has nothing yet, check if yesterday kept the streak alive
+        if (!activeDates.has(toDateKey(cursor))) {
+          cursor = addDays(cursor, -1);
+        }
+        while (activeDates.has(toDateKey(cursor))) {
+          streak += 1;
+          cursor = addDays(cursor, -1);
+        }
+        return streak;
+      }
+
+      function renderReview() {
+        const monDate = parseDateKey(state.selectedWeekKey);
+        const weekData = ensureWeekData(state.selectedWeekKey);
+        const stats = getWeekStats(state.selectedWeekKey);
+        const streak = computeActiveStreak();
+
+        reviewWeekTitle.textContent = 'Review · ' + formatWeekRange(monDate);
+        reviewWeekSubtitle.textContent = 'Goals, focus sessions & weekly reflection';
+
+        const goalPct = stats.totalGoals > 0 ? Math.round((stats.doneGoals / stats.totalGoals) * 100) : 0;
+        revGoalsVal.textContent = stats.doneGoals + ' / ' + stats.totalGoals;
+        revGoalsSub.textContent = goalPct + '% achieved';
+
+        const taskPct = stats.totalDaily > 0 ? Math.round((stats.doneDaily / stats.totalDaily) * 100) : 0;
+        revTasksVal.textContent = stats.doneDaily + ' / ' + stats.totalDaily;
+        revTasksSub.textContent = taskPct + '% done';
+
+        revFocusVal.textContent = formatFocusShort(stats.focusSec);
+        revFocusSub.textContent = stats.sessions.length + (stats.sessions.length === 1 ? ' session' : ' sessions');
+
+        revStreakVal.textContent = streak + (streak === 1 ? ' day' : ' days');
+        revStreakSub.textContent = streak > 0 ? 'keep it going!' : 'complete a task or session';
+
+        reflWins.value = weekData.reflWins || '';
+        reflAdjust.value = weekData.reflAdjust || '';
+
+        clearNode(reviewSessionsList);
+        if (stats.sessions.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'Completed Loop Timer sessions from this week will appear here automatically.';
+          reviewSessionsList.appendChild(empty);
+        } else {
+          // Newest first
+          stats.sessions.slice().reverse().forEach((s) => {
+            const row = document.createElement('div');
+            row.className = 'session-log-item';
+
+            const main = document.createElement('div');
+            main.className = 'session-log-main';
+
+            const tasksEl = document.createElement('div');
+            tasksEl.className = 'session-log-tasks';
+            tasksEl.textContent = (s.taskNames && s.taskNames.length > 0) ? s.taskNames.join(' → ') : 'Loop Session';
+
+            const dateObj = new Date(s.timestamp || Date.now());
+            const timeStr = pad2(dateObj.getHours()) + ':' + pad2(dateObj.getMinutes());
+            const dateEl = document.createElement('div');
+            dateEl.className = 'session-log-date';
+            dateEl.textContent = s.dateKey + ' · ' + timeStr + ' · ' + formatTime(s.actualSec) + ' (' + s.stepsDone + '/' + s.stepsTotal + ' steps)';
+
+            main.appendChild(tasksEl);
+            main.appendChild(dateEl);
+
+            const badge = document.createElement('span');
+            badge.className = 'pill ' + getPillTone(s.netDelta || 0);
+            badge.textContent = formatDelta(s.netDelta || 0);
+
+            row.appendChild(main);
+            row.appendChild(badge);
+            reviewSessionsList.appendChild(row);
+          });
+        }
+      }
+
+      function exportBackupJson() {
+        try {
+          saveAppData();
+          const raw = localStorage.getItem(APP_STORAGE_KEY) || JSON.stringify({
+            version: 1,
+            theme: state.theme,
+            planner: state.planner
+          }, null, 2);
+          const blob = new Blob([raw], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'cadence-backup-' + toDateKey(new Date()) + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('Backup exported');
+        } catch (e) {
+          showToast('Could not export backup');
+        }
+      }
+
+      function handleImportFile(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (!parsed || typeof parsed !== 'object' || !parsed.planner) {
+              showToast('Invalid backup file');
+              return;
+            }
+            state.planner.weeks = parsed.planner.weeks || {};
+            state.planner.days = parsed.planner.days || {};
+            state.planner.sessions = Array.isArray(parsed.planner.sessions) ? parsed.planner.sessions : [];
+            if (parsed.timerConfig) {
+              applyTimerConfigObject(parsed.timerConfig);
+              renderTaskList();
+              updateTargetSummary();
+            }
+            if (parsed.theme === 'dark' || parsed.theme === 'light') {
+              state.theme = parsed.theme;
+              applyTheme();
+            }
+            saveAppData();
+            renderPlanner();
+            renderReview();
+            showToast('Backup restored successfully');
+          } catch (err) {
+            showToast('Could not parse backup JSON');
+          } finally {
+            inputImportFile.value = '';
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* =====================================================================
+         WEB AUDIO API & WAKE LOCK (100% Offline, Safe)
+         ===================================================================== */
+      let audioCtx = null;
+
+      function unlockAudio() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      function scheduleTone(freq, startOffset, duration, peakGain) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime + startOffset;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peakGain, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function ensureAudioReady() {
+        if (!state.soundEnabled) return false;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return false;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function playTaskBeep(taskIndex) {
+        if (!ensureAudioReady()) return;
+        try {
+          const base = TASK_BEEP_FREQS[taskIndex % TASK_BEEP_FREQS.length];
+          scheduleTone(base, 0, 0.16, 0.14);
+          scheduleTone(base * 1.25, 0.12, 0.22, 0.12);
+        } catch (e) {}
+      }
+
+      function playOvertimeNudge() {
+        if (!state.overtimeReminder || !ensureAudioReady()) return;
+        try {
+          scheduleTone(440, 0, 0.22, 0.09);
+        } catch (e) {}
+      }
+
+      function playSetCompleteChime() {
+        if (!ensureAudioReady()) return;
+        try {
+          scheduleTone(523.25, 0, 0.18, 0.13);
+          scheduleTone(659.25, 0.13, 0.18, 0.13);
+          scheduleTone(783.99, 0.26, 0.32, 0.14);
+        } catch (e) {}
+      }
+
+      function playSessionCompleteChime() {
+        if (!ensureAudioReady()) return;
+        try {
+          scheduleTone(523.25, 0, 0.18, 0.13);
+          scheduleTone(659.25, 0.12, 0.18, 0.13);
+          scheduleTone(783.99, 0.24, 0.18, 0.13);
+          scheduleTone(1046.5, 0.36, 0.42, 0.15);
+        } catch (e) {}
+      }
+
+      let wakeLockSentinel = null;
+
+      function requestWakeLock() {
+        try {
+          if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+          if (wakeLockSentinel) return;
+          navigator.wakeLock.request('screen')
+            .then((sentinel) => {
+              if (state.phase !== 'running') {
+                sentinel.release().catch(() => {});
+                return;
+              }
+              wakeLockSentinel = sentinel;
+              sentinel.addEventListener('release', () => {
+                if (wakeLockSentinel === sentinel) wakeLockSentinel = null;
+              });
+            })
+            .catch(() => {});
+        } catch (e) {}
+      }
+
+      function releaseWakeLock() {
+        try {
+          if (wakeLockSentinel) {
+            const s = wakeLockSentinel;
+            wakeLockSentinel = null;
+            s.release().catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      /* =====================================================================
+         LOOP TIMER: Formatting & Exact Drift-Free Timing
+         ===================================================================== */
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        return h > 0 ? (h + ':' + pad2(m) + ':' + pad2(r)) : (pad2(m) + ':' + pad2(r));
+      }
+
+      function formatDelta(deltaSec) {
+        if (deltaSec === 0) return '00:00';
+        return deltaSec > 0 ? ('+' + formatTime(deltaSec)) : ('-' + formatTime(-deltaSec));
+      }
+
+      function getPillTone(deltaSec) {
+        if (deltaSec > 0) return 'pill-positive';
+        if (deltaSec < 0) return 'pill-negative';
+        return 'pill-neutral';
+      }
+
+      function applyTextTone(el, deltaSec) {
+        el.classList.remove('tone-positive', 'tone-negative', 'tone-neutral');
+        if (deltaSec > 0) el.classList.add('tone-positive');
+        else if (deltaSec < 0) el.classList.add('tone-negative');
+        else el.classList.add('tone-neutral');
+      }
+
+      function computeDisplayState(targetSec, elapsedMs) {
+        const targetMs = targetSec * 1000;
+        const remainingMs = targetMs - elapsedMs;
+        if (remainingMs > 0) {
+          const displaySec = Math.ceil(remainingMs / 1000);
+          return {
+            displaySec,
+            formatted: formatTime(displaySec),
+            isOvertime: false,
+            isAtZero: false,
+            deltaSec: displaySec,
+            actualSec: Math.max(0, targetSec - displaySec)
+          };
+        } else if (remainingMs > -1000) {
+          return {
+            displaySec: 0,
+            formatted: formatTime(0),
+            isOvertime: false,
+            isAtZero: true,
+            deltaSec: 0,
+            actualSec: targetSec
+          };
+        } else {
+          const overtimeSec = Math.floor(-remainingMs / 1000);
+          return {
+            displaySec: overtimeSec,
+            formatted: '-' + formatTime(overtimeSec),
+            isOvertime: true,
+            isAtZero: false,
+            deltaSec: -overtimeSec,
+            actualSec: targetSec + overtimeSec
+          };
+        }
+      }
+
+      function getCurrentElapsedMs() {
+        if (state.phase === 'running') {
+          return state.stepElapsedBeforePauseMs + Math.max(0, Date.now() - state.stepRunStartMs);
+        }
+        return state.stepElapsedBeforePauseMs;
+      }
+
+      function stopAllIntervals() {
+        if (state.timerIntervalId !== null) {
+          clearInterval(state.timerIntervalId);
+          state.timerIntervalId = null;
+        }
+        if (state.breakIntervalId !== null) {
+          clearInterval(state.breakIntervalId);
+          state.breakIntervalId = null;
+        }
+      }
+
+      function resetEndConfirm() {
+        if (state.endConfirmTimerId !== null) {
+          clearTimeout(state.endConfirmTimerId);
+          state.endConfirmTimerId = null;
+        }
+        state.isEndConfirming = false;
+        btnEnd.textContent = 'End';
+        btnEnd.classList.remove('is-confirming');
+        btnBreakEnd.textContent = 'End Session';
+        btnBreakEnd.classList.remove('is-confirming');
+      }
+
+      function setPhase(nextPhase) {
+        state.phase = nextPhase;
+        resetEndConfirm();
+
+        viewSetup.classList.toggle('hidden', nextPhase !== 'setup');
+        viewTimer.classList.toggle('hidden', nextPhase !== 'running' && nextPhase !== 'paused');
+        viewSetBreak.classList.toggle('hidden', nextPhase !== 'between_sets');
+        viewSummary.classList.toggle('hidden', nextPhase !== 'summary');
+
+        if (nextPhase === 'running') requestWakeLock();
+        else releaseWakeLock();
+
+        if (nextPhase !== 'running' && nextPhase !== 'paused') {
+          viewTimer.classList.remove('is-overtime');
+        }
+        updateMiniTimerBar();
+        updateDocumentTitle();
+      }
+
+      /* =====================================================================
+         LOOP TIMER: Setup, Session Execution, Set Break & Summary
+         ===================================================================== */
+      function makeDraftTask(name, minutes, seconds, colorIndex) {
+        return {
+          id: 'task-' + (nextTaskIdCounter++),
+          name: name,
+          minutes: String(minutes),
+          seconds: String(seconds),
+          colorIndex: colorIndex % PALETTE.length
+        };
+      }
+
+      function applyPreset(name, shouldSave) {
+        if (name === 'single') {
+          state.draftTasks = [makeDraftTask('Task', 1, 0, 0)];
+          inputCycles.value = '10';
+          inputSets.value = '2';
+        } else if (name === 'focus') {
+          state.draftTasks = [
+            makeDraftTask('Focus', 15, 0, 0),
+            makeDraftTask('Break', 3, 0, 1)
+          ];
+          inputCycles.value = '3';
+          inputSets.value = '2';
+        } else {
+          state.draftTasks = [
+            makeDraftTask('Task A', 1, 0, 0),
+            makeDraftTask('Task B', 2, 0, 1)
+          ];
+          inputCycles.value = '3';
+          inputSets.value = '2';
+        }
+        hideSetupError();
+        renderTaskList();
+        updateTargetSummary();
+        if (shouldSave) saveAppData();
+      }
+
+      function renderTaskList(focusIndex) {
+        clearNode(taskListEl);
+        const count = state.draftTasks.length;
+        const isSingle = count === 1;
+        labelCycles.textContent = isSingle ? 'Reps per set' : 'Cycles per set';
+
+        state.draftTasks.forEach((task, idx) => {
+          const row = document.createElement('div');
+          row.className = 'task-row';
+
+          const colorBtn = document.createElement('button');
+          colorBtn.type = 'button';
+          colorBtn.className = 'task-color-btn';
+          colorBtn.setAttribute('aria-label', 'Change task color');
+          colorBtn.title = 'Change task color';
+          const dot = createDot(PALETTE[task.colorIndex], false);
+          colorBtn.appendChild(dot);
+          colorBtn.addEventListener('click', () => {
+            task.colorIndex = (task.colorIndex + 1) % PALETTE.length;
+            dot.style.backgroundColor = PALETTE[task.colorIndex];
+            saveAppData();
+          });
+
+          const nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.className = 'task-name-input';
+          nameInput.maxLength = 60;
+          nameInput.placeholder = 'Task ' + (idx + 1);
+          nameInput.value = task.name;
+          nameInput.setAttribute('aria-label', 'Task ' + (idx + 1) + ' name');
+          nameInput.addEventListener('input', () => {
+            task.name = nameInput.value;
+            saveAppData();
+          });
+
+          const durGroup = document.createElement('div');
+          durGroup.className = 'task-dur-group';
+
+          const minInput = document.createElement('input');
+          minInput.type = 'number';
+          minInput.className = 'dur-input';
+          minInput.min = '0';
+          minInput.max = '999';
+          minInput.step = '1';
+          minInput.inputMode = 'numeric';
+          minInput.value = task.minutes;
+          minInput.setAttribute('aria-label', 'Task ' + (idx + 1) + ' minutes');
+          minInput.addEventListener('input', () => {
+            task.minutes = minInput.value;
+            updateTargetSummary();
+            saveAppData();
+          });
+
+          const minUnit = document.createElement('span');
+          minUnit.className = 'dur-unit';
+          minUnit.textContent = 'm';
+          minUnit.setAttribute('aria-hidden', 'true');
+
+          const secInput = document.createElement('input');
+          secInput.type = 'number';
+          secInput.className = 'dur-input';
+          secInput.min = '0';
+          secInput.max = '59';
+          secInput.step = '1';
+          secInput.inputMode = 'numeric';
+          secInput.value = task.seconds;
+          secInput.setAttribute('aria-label', 'Task ' + (idx + 1) + ' seconds');
+          secInput.addEventListener('input', () => {
+            task.seconds = secInput.value;
+            updateTargetSummary();
+            saveAppData();
+          });
+
+          const secUnit = document.createElement('span');
+          secUnit.className = 'dur-unit';
+          secUnit.textContent = 's';
+          secUnit.setAttribute('aria-hidden', 'true');
+
+          durGroup.appendChild(minInput);
+          durGroup.appendChild(minUnit);
+          durGroup.appendChild(secInput);
+          durGroup.appendChild(secUnit);
+
+          const actions = document.createElement('div');
+          actions.className = 'task-row-actions';
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'row-action-btn';
+          upBtn.textContent = '↑';
+          upBtn.title = 'Move up';
+          upBtn.setAttribute('aria-label', 'Move task up');
+          upBtn.disabled = idx === 0;
+          upBtn.addEventListener('click', () => moveTask(idx, -1));
+
+          const downBtn = document.createElement('button');
+          downBtn.type = 'button';
+          downBtn.className = 'row-action-btn';
+          downBtn.textContent = '↓';
+          downBtn.title = 'Move down';
+          downBtn.setAttribute('aria-label', 'Move task down');
+          downBtn.disabled = idx === count - 1;
+          downBtn.addEventListener('click', () => moveTask(idx, 1));
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'row-action-btn remove-btn';
+          removeBtn.textContent = '×';
+          removeBtn.title = 'Remove task';
+          removeBtn.setAttribute('aria-label', 'Remove task');
+          removeBtn.disabled = isSingle;
+          removeBtn.addEventListener('click', () => removeTask(idx));
+
+          actions.appendChild(upBtn);
+          actions.appendChild(downBtn);
+          actions.appendChild(removeBtn);
+
+          row.appendChild(colorBtn);
+          row.appendChild(nameInput);
+          row.appendChild(durGroup);
+          row.appendChild(actions);
+
+          taskListEl.appendChild(row);
+
+          if (focusIndex === idx) {
+            nameInput.focus();
+            nameInput.select();
+          }
+        });
+      }
+
+      function addTask() {
+        const nextNum = state.draftTasks.length + 1;
+        const lastColor = state.draftTasks.length > 0
+          ? state.draftTasks[state.draftTasks.length - 1].colorIndex
+          : -1;
+        state.draftTasks.push(makeDraftTask('Task ' + nextNum, 1, 0, (lastColor + 1) % PALETTE.length));
+        renderTaskList(state.draftTasks.length - 1);
+        updateTargetSummary();
+        saveAppData();
+      }
+
+      function moveTask(index, delta) {
+        const target = index + delta;
+        if (target < 0 || target >= state.draftTasks.length) return;
+        const tmp = state.draftTasks[index];
+        state.draftTasks[index] = state.draftTasks[target];
+        state.draftTasks[target] = tmp;
+        renderTaskList();
+        saveAppData();
+      }
+
+      function removeTask(index) {
+        if (state.draftTasks.length <= 1) return;
+        state.draftTasks.splice(index, 1);
+        renderTaskList();
+        updateTargetSummary();
+        saveAppData();
+      }
+
+      function parseStrictInt(raw) {
+        const trimmed = String(raw).trim();
+        if (!/^\d+$/.test(trimmed)) return null;
+        return Number(trimmed);
+      }
+
+      function validateSetup() {
+        const parsed = [];
+        for (let i = 0; i < state.draftTasks.length; i++) {
+          const t = state.draftTasks[i];
+          const label = t.name.trim() || ('Task ' + (i + 1));
+          const mins = parseStrictInt(t.minutes);
+          const secs = parseStrictInt(t.seconds);
+
+          if (mins === null || secs === null) {
+            return { valid: false, error: label + ': minutes and seconds must be non-negative whole numbers.' };
+          }
+          if (mins > 999) return { valid: false, error: label + ': minutes must be 999 or less.' };
+          if (secs > 59) return { valid: false, error: label + ': seconds must be between 0 and 59.' };
+          const totalSec = mins * 60 + secs;
+          if (totalSec < 1) return { valid: false, error: label + ': duration must be at least 1 second.' };
+
+          parsed.push({ id: t.id, name: label, color: PALETTE[t.colorIndex], targetSec: totalSec });
+        }
+
+        const cycles = parseStrictInt(inputCycles.value);
+        const sets = parseStrictInt(inputSets.value);
+        const cycleLabel = parsed.length === 1 ? 'Reps per set' : 'Cycles per set';
+
+        if (cycles === null || cycles < 1 || cycles > 999) {
+          return { valid: false, error: cycleLabel + ' must be a whole number between 1 and 999.' };
+        }
+        if (sets === null || sets < 1 || sets > 999) {
+          return { valid: false, error: 'Sets must be a whole number between 1 and 999.' };
+        }
+        return { valid: true, tasks: parsed, cycles, sets };
+      }
+
+      function showSetupError(msg) {
+        setupError.textContent = msg;
+        setupError.classList.remove('hidden');
+      }
+
+      function hideSetupError() {
+        setupError.textContent = '';
+        setupError.classList.add('hidden');
+      }
+
+      function updateTargetSummary() {
+        const res = validateSetup();
+        clearNode(targetSummaryBar);
+        if (!res.valid) {
+          targetSummaryBar.textContent = 'Enter valid durations and counts to see total target.';
+          return;
+        }
+        hideSetupError();
+
+        const totalCycles = res.cycles * res.sets;
+        const cycleSec = res.tasks.reduce((sum, t) => sum + t.targetSec, 0);
+        const totalSec = cycleSec * totalCycles;
+        const totalSteps = totalCycles * res.tasks.length;
+        const setPhrase = res.sets === 1 ? '1 set' : (res.sets + ' sets');
+
+        const strong = document.createElement('strong');
+        strong.textContent = formatTime(totalSec);
+        targetSummaryBar.appendChild(strong);
+
+        if (res.tasks.length === 1) {
+          const repWord = totalCycles === 1 ? 'rep' : 'reps';
+          targetSummaryBar.appendChild(
+            document.createTextNode(' total target · ' + totalCycles + ' ' + repWord + ' across ' + setPhrase)
+          );
+        } else {
+          const cycleWord = totalCycles === 1 ? 'cycle' : 'cycles';
+          const stepWord = totalSteps === 1 ? 'step' : 'steps';
+          targetSummaryBar.appendChild(
+            document.createTextNode(
+              ' total target · ' + totalCycles + ' ' + cycleWord + ' · ' + totalSteps + ' ' + stepWord +
+              (res.sets > 1 ? (' · ' + setPhrase) : '')
+            )
+          );
+        }
+      }
+
+      function handleSetupSubmit(e) {
+        e.preventDefault();
+        const res = validateSetup();
+        if (!res.valid) {
+          showSetupError(res.error);
+          return;
+        }
+        hideSetupError();
+
+        res.tasks.forEach((pt, i) => {
+          if (!state.draftTasks[i].name.trim()) state.draftTasks[i].name = pt.name;
+        });
+        renderTaskList();
+
+        state.sessionTasks = res.tasks;
+        state.cyclesPerSet = res.cycles;
+        state.totalSets = res.sets;
+        state.pauseBetweenSets = optPauseSets.checked;
+        state.soundEnabled = optSound.checked;
+        state.overtimeReminder = optOvertimeChime.checked;
+        saveAppData();
+
+        if (state.soundEnabled) unlockAudio();
+        startSession();
+      }
+
+      function buildSchedule() {
+        const list = [];
+        let idx = 0;
+        for (let s = 1; s <= state.totalSets; s++) {
+          for (let c = 1; c <= state.cyclesPerSet; c++) {
+            for (let t = 0; t < state.sessionTasks.length; t++) {
+              const task = state.sessionTasks[t];
+              list.push({
+                index: idx++,
+                setNumber: s,
+                cycleNumber: c,
+                taskIndex: t,
+                taskId: task.id,
+                taskName: task.name,
+                taskColor: task.color,
+                targetSec: task.targetSec
+              });
+            }
+          }
+        }
+        return list;
+      }
+
+      function renderProgressTicks() {
+        progressWrap.querySelectorAll('.progress-tick').forEach((el) => el.remove());
+        if (state.totalSets <= 1) return;
+        for (let s = 1; s < state.totalSets; s++) {
+          const tick = document.createElement('div');
+          tick.className = 'progress-tick';
+          tick.style.left = ((s / state.totalSets) * 100) + '%';
+          progressWrap.appendChild(tick);
+        }
+      }
+
+      function startSession() {
+        stopAllIntervals();
+        state.schedule = buildSchedule();
+        state.currentStepIndex = 0;
+        state.history = [];
+        state.notes = new Map();
+        state.totalBreakSec = 0;
+        state.completedNormally = false;
+        state.lastActionAtMs = Date.now();
+
+        renderProgressTicks();
+        renderLiveHistory();
+        updateLiveBalance();
+        updateMuteUI();
+
+        loadStep(0, { startPaused: false, elapsedMs: 0 });
+      }
+
+      function loadStep(stepIndex, opts) {
+        stopAllIntervals();
+        state.currentStepIndex = stepIndex;
+        const step = state.schedule[stepIndex];
+        const isMulti = state.sessionTasks.length > 1;
+        const startPaused = Boolean(opts && opts.startPaused);
+        const initialElapsedMs = (opts && typeof opts.elapsedMs === 'number') ? Math.max(0, opts.elapsedMs) : 0;
+
+        state.stepElapsedBeforePauseMs = initialElapsedMs;
+        state.stepRunStartMs = Date.now();
+
+        const remainingMs = step.targetSec * 1000 - initialElapsedMs;
+        state.beepPlayedForStep = remainingMs <= 0;
+        if (remainingMs < -1000) {
+          const overtimeSec = Math.floor(-remainingMs / 1000);
+          state.lastOvertimeChimeMin = Math.floor(overtimeSec / 60);
+        } else {
+          state.lastOvertimeChimeMin = 0;
+        }
+
+        viewTimer.style.setProperty('--accent', step.taskColor);
+        activeTaskDot.style.backgroundColor = step.taskColor;
+
+        const unitLabel = isMulti ? 'Cycle' : 'Rep';
+        if (state.totalSets === 1) {
+          timerProgressPill.textContent = unitLabel + ' ' + step.cycleNumber + ' / ' + state.cyclesPerSet;
+        } else {
+          timerProgressPill.textContent =
+            'Set ' + step.setNumber + ' / ' + state.totalSets + ' · ' +
+            unitLabel + ' ' + step.cycleNumber + ' / ' + state.cyclesPerSet;
+        }
+
+        progressFill.style.width = ((state.history.length / state.schedule.length) * 100) + '%';
+
+        activeTaskName.textContent = step.taskName;
+        if (isMulti) {
+          activeStepIndicator.textContent = 'Step ' + (step.taskIndex + 1) + ' of ' + state.sessionTasks.length;
+          activeStepIndicator.classList.remove('hidden');
+          activeStepSep.classList.remove('hidden');
+        } else {
+          activeStepIndicator.classList.add('hidden');
+          activeStepSep.classList.add('hidden');
+        }
+        activeTargetBadge.textContent = 'Target ' + formatTime(step.targetSec);
+
+        const savedNote = state.notes.get(step.taskId) || '';
+        if (isMulti && savedNote) {
+          lastNoteText.textContent = savedNote;
+          lastNoteCallout.classList.remove('hidden');
+        } else {
+          lastNoteText.textContent = '';
+          lastNoteCallout.classList.add('hidden');
+        }
+
+        handoffWrap.classList.toggle('hidden', !isMulti);
+        inputHandoff.value = (opts && typeof opts.draftNote === 'string') ? opts.draftNote : '';
+
+        const isLastOverall = stepIndex === state.schedule.length - 1;
+        const isLastOfSet = !isLastOverall && state.schedule[stepIndex + 1].setNumber > step.setNumber;
+
+        if (isLastOverall) btnNextLabel.textContent = 'Finish Session';
+        else if (isLastOfSet && state.pauseBetweenSets) btnNextLabel.textContent = 'Finish Set';
+        else btnNextLabel.textContent = 'Next';
+
+        renderUpNext(stepIndex, isLastOverall, isLastOfSet);
+        btnUndo.disabled = state.history.length === 0;
+
+        setPhase(startPaused ? 'paused' : 'running');
+        updatePauseButtonUI();
+        renderTimerTick();
+
+        if (!startPaused) {
+          state.timerIntervalId = setInterval(renderTimerTick, 100);
+        }
+      }
+
+      function renderUpNext(stepIndex, isLastOverall, isLastOfSet) {
+        clearNode(upNextLine);
+        if (isLastOverall) {
+          upNextLine.textContent = 'Up next: Session summary';
+          return;
+        }
+        const nextStep = state.schedule[stepIndex + 1];
+        if (isLastOfSet && state.pauseBetweenSets) {
+          upNextLine.textContent = 'Up next: Pause before Set ' + nextStep.setNumber;
+          return;
+        }
+        upNextLine.appendChild(document.createTextNode('Up next: '));
+        upNextLine.appendChild(createDot(nextStep.taskColor, true));
+        upNextLine.appendChild(
+          document.createTextNode(nextStep.taskName + ' · ' + formatTime(nextStep.targetSec))
+        );
+      }
+
+      function updatePauseButtonUI() {
+        const isPaused = state.phase === 'paused';
+        btnPauseLabel.textContent = isPaused ? 'Resume' : 'Pause';
+        btnPauseKbd.textContent = isPaused ? 'P / Space' : 'P';
+        btnNextKbd.classList.toggle('hidden', isPaused);
+      }
+
+      function renderTimerTick() {
+        if (state.phase !== 'running' && state.phase !== 'paused') return;
+        const step = state.schedule[state.currentStepIndex];
+        if (!step) return;
+
+        const elapsedMs = getCurrentElapsedMs();
+        const remainingMs = step.targetSec * 1000 - elapsedMs;
+        const display = computeDisplayState(step.targetSec, elapsedMs);
+
+        if (state.phase === 'running') {
+          if (remainingMs <= 0 && !state.beepPlayedForStep) {
+            state.beepPlayedForStep = true;
+            playTaskBeep(step.taskIndex);
+          }
+          if (display.isOvertime && display.displaySec >= 60) {
+            const fullMin = Math.floor(display.displaySec / 60);
+            if (fullMin > state.lastOvertimeChimeMin) {
+              state.lastOvertimeChimeMin = fullMin;
+              playOvertimeNudge();
+            }
+          }
+        }
+
+        countdownDisplay.textContent = display.formatted;
+        viewTimer.classList.toggle('is-overtime', display.isOvertime);
+
+        statusCaption.classList.remove('is-paused', 'is-overtime');
+        if (state.phase === 'paused') {
+          statusCaption.textContent = 'Paused';
+          statusCaption.classList.add('is-paused');
+        } else if (display.isOvertime) {
+          statusCaption.textContent = 'Overtime';
+          statusCaption.classList.add('is-overtime');
+        } else if (display.isAtZero) {
+          statusCaption.textContent = "Time's up";
+        } else {
+          statusCaption.textContent = 'Running';
+        }
+
+        updateMiniTimerBar();
+        updateDocumentTitle();
+      }
+
+      function advanceStep(skipped) {
+        if (state.phase !== 'running' && state.phase !== 'paused') return;
+
+        const now = Date.now();
+        if (!skipped && now - state.lastActionAtMs < ADVANCE_DEBOUNCE_MS) return;
+        state.lastActionAtMs = now;
+        resetEndConfirm();
+
+        const step = state.schedule[state.currentStepIndex];
+        const isMulti = state.sessionTasks.length > 1;
+        const elapsedMs = getCurrentElapsedMs();
+        const previousNote = state.notes.get(step.taskId) || '';
+        const typedNote = isMulti ? inputHandoff.value.trim() : '';
+
+        let savedNote = previousNote;
+        if (isMulti) {
+          if (!skipped) {
+            savedNote = typedNote;
+            if (savedNote) state.notes.set(step.taskId, savedNote);
+            else state.notes.delete(step.taskId);
+          } else if (typedNote) {
+            savedNote = typedNote;
+            state.notes.set(step.taskId, savedNote);
+          }
+        }
+
+        let actualSec = 0;
+        let deltaSec = 0;
+        if (!skipped) {
+          const display = computeDisplayState(step.targetSec, elapsedMs);
+          actualSec = display.actualSec;
+          deltaSec = display.deltaSec;
+          if (state.soundEnabled) unlockAudio();
+        }
+
+        state.history.push({
+          index: step.index,
+          setNumber: step.setNumber,
+          cycleNumber: step.cycleNumber,
+          taskIndex: step.taskIndex,
+          taskId: step.taskId,
+          taskName: step.taskName,
+          taskColor: step.taskColor,
+          targetSec: step.targetSec,
+          actualSec,
+          deltaSec,
+          skipped,
+          elapsedMs,
+          previousNote,
+          savedNote
+        });
+
+        renderLiveHistory();
+        updateLiveBalance();
+
+        const isLastOverall = state.currentStepIndex === state.schedule.length - 1;
+        if (isLastOverall) {
+          stopAllIntervals();
+          playSessionCompleteChime();
+          openSummary(true);
+          return;
+        }
+
+        const nextStep = state.schedule[state.currentStepIndex + 1];
+        const finishedSet = nextStep.setNumber > step.setNumber;
+
+        if (finishedSet) {
+          playSetCompleteChime();
+          if (state.pauseBetweenSets) {
+            enterSetBreak(step.setNumber);
+            return;
+          }
+        }
+
+        loadStep(state.currentStepIndex + 1, { startPaused: false, elapsedMs: 0 });
+      }
+
+      function togglePause() {
+        if (state.phase === 'running') {
+          state.stepElapsedBeforePauseMs = getCurrentElapsedMs();
+          stopAllIntervals();
+          setPhase('paused');
+          updatePauseButtonUI();
+          renderTimerTick();
+        } else if (state.phase === 'paused') {
+          state.stepRunStartMs = Date.now();
+          state.lastActionAtMs = Date.now();
+          setPhase('running');
+          updatePauseButtonUI();
+          renderTimerTick();
+          state.timerIntervalId = setInterval(renderTimerTick, 100);
+        }
+      }
+
+      function undoLastStep() {
+        if (state.history.length === 0) return;
+        stopAllIntervals();
+        resetEndConfirm();
+
+        const last = state.history.pop();
+        if (state.sessionTasks.length > 1) {
+          if (last.previousNote) state.notes.set(last.taskId, last.previousNote);
+          else state.notes.delete(last.taskId);
+        }
+
+        renderLiveHistory();
+        updateLiveBalance();
+
+        loadStep(last.index, {
+          startPaused: true,
+          elapsedMs: last.elapsedMs,
+          draftNote: last.savedNote || ''
+        });
+      }
+
+      function getCumulativeNetDelta() {
+        let net = 0;
+        for (let i = 0; i < state.history.length; i++) {
+          if (!state.history[i].skipped) net += state.history[i].deltaSec;
+        }
+        return net;
+      }
+
+      function updateLiveBalance() {
+        const net = getCumulativeNetDelta();
+        liveBalancePill.textContent = formatDelta(net);
+        liveBalancePill.className = 'pill ' + getPillTone(net);
+      }
+
+      function buildHistoryRow(entry, includeSetPrefix) {
+        const row = document.createElement('div');
+        row.className = 'history-row';
+
+        const isMulti = state.sessionTasks.length > 1;
+        const unit = isMulti ? 'C' : 'R';
+        const tag = document.createElement('span');
+        tag.className = 'history-tag';
+        tag.textContent = (includeSetPrefix && state.totalSets > 1)
+          ? ('S' + entry.setNumber + '·' + unit + entry.cycleNumber)
+          : (unit + entry.cycleNumber);
+
+        const taskWrap = document.createElement('span');
+        taskWrap.className = 'history-task';
+        taskWrap.appendChild(createDot(entry.taskColor, true));
+        const taskText = document.createElement('span');
+        taskText.className = 'history-task-text';
+        taskText.textContent = entry.taskName;
+        taskWrap.appendChild(taskText);
+
+        const actual = document.createElement('span');
+        actual.className = 'history-actual';
+        actual.textContent = entry.skipped ? '—' : formatTime(entry.actualSec);
+
+        const badge = document.createElement('span');
+        if (entry.skipped) {
+          badge.className = 'pill pill-skipped history-badge';
+          badge.textContent = 'Skipped';
+        } else {
+          badge.className = 'pill ' + getPillTone(entry.deltaSec) + ' history-badge';
+          badge.textContent = formatDelta(entry.deltaSec);
+        }
+
+        row.appendChild(tag);
+        row.appendChild(taskWrap);
+        row.appendChild(actual);
+        row.appendChild(badge);
+        return row;
+      }
+
+      function renderLiveHistory() {
+        clearNode(liveHistoryList);
+        if (state.history.length === 0) {
+          liveHistorySection.classList.add('hidden');
+          return;
+        }
+        liveHistorySection.classList.remove('hidden');
+        liveHistoryCount.textContent = String(state.history.length);
+        for (let i = state.history.length - 1; i >= 0; i--) {
+          liveHistoryList.appendChild(buildHistoryRow(state.history[i], true));
+        }
+      }
+
+      function handleEndClick(buttonEl) {
+        if (state.phase !== 'running' && state.phase !== 'paused' && state.phase !== 'between_sets') return;
+
+        if (!state.isEndConfirming) {
+          state.isEndConfirming = true;
+          buttonEl.textContent = 'Confirm end?';
+          buttonEl.classList.add('is-confirming');
+          state.endConfirmTimerId = setTimeout(resetEndConfirm, 3000);
+          return;
+        }
+
+        if (state.phase === 'between_sets') commitCurrentBreakTime();
+        stopAllIntervals();
+        resetEndConfirm();
+
+        if (state.history.length >= 1) openSummary(false);
+        else enterSetup();
+      }
+
+      function enterSetBreak(completedSetNum) {
+        stopAllIntervals();
+        const now = Date.now();
+        state.completedSetNumber = completedSetNum;
+        state.breakStartMs = now;
+        state.breakEnteredAtMs = now;
+
+        let setActual = 0;
+        let setTarget = 0;
+        let setDelta = 0;
+        for (let i = 0; i < state.history.length; i++) {
+          const e = state.history[i];
+          if (e.setNumber === completedSetNum && !e.skipped) {
+            setActual += e.actualSec;
+            setTarget += e.targetSec;
+            setDelta += e.deltaSec;
+          }
+        }
+        const overallDelta = getCumulativeNetDelta();
+
+        breakBadge.textContent = 'Set ' + completedSetNum + ' of ' + state.totalSets + ' Complete';
+        breakHeading.textContent = 'Set ' + completedSetNum + ' Complete';
+        breakSetTime.textContent = formatTime(setActual) + ' / ' + formatTime(setTarget);
+        breakSetBalance.textContent = formatDelta(setDelta);
+        applyTextTone(breakSetBalance, setDelta);
+        breakOverallBalance.textContent = formatDelta(overallDelta);
+        applyTextTone(breakOverallBalance, overallDelta);
+        breakProgressSets.textContent = completedSetNum + ' of ' + state.totalSets + ' sets';
+        breakProgressSteps.textContent = state.history.length + ' / ' + state.schedule.length + ' steps';
+
+        const nextSetNum = completedSetNum + 1;
+        const firstTaskOfNextSet = state.schedule[state.currentStepIndex + 1];
+        nextSetLabel.textContent = 'Next up: Set ' + nextSetNum + ' of ' + state.totalSets;
+        clearNode(nextSetTask);
+        nextSetTask.appendChild(createDot(firstTaskOfNextSet.taskColor, false));
+        nextSetTask.appendChild(
+          document.createTextNode(firstTaskOfNextSet.taskName + ' · ' + formatTime(firstTaskOfNextSet.targetSec))
+        );
+
+        const savedNote = state.notes.get(firstTaskOfNextSet.taskId) || '';
+        if (state.sessionTasks.length > 1 && savedNote) {
+          clearNode(nextSetNote);
+          const strong = document.createElement('strong');
+          strong.textContent = 'Last time: ';
+          nextSetNote.appendChild(strong);
+          nextSetNote.appendChild(document.createTextNode(savedNote));
+          nextSetNote.classList.remove('hidden');
+        } else {
+          nextSetNote.classList.add('hidden');
+        }
+
+        updateMuteUI();
+        setPhase('between_sets');
+        updateBreakElapsed();
+        state.breakIntervalId = setInterval(updateBreakElapsed, 1000);
+      }
+
+      function updateBreakElapsed() {
+        if (state.phase !== 'between_sets') return;
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - state.breakStartMs) / 1000));
+        breakElapsedPill.textContent = 'Break elapsed: ' + formatTime(elapsedSec) + ' · not counted';
+        updateMiniTimerBar();
+      }
+
+      function commitCurrentBreakTime() {
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - state.breakStartMs) / 1000));
+        state.totalBreakSec += elapsedSec;
+      }
+
+      function beginNewSet() {
+        if (state.phase !== 'between_sets') return;
+        if (Date.now() - state.breakEnteredAtMs < BREAK_DEBOUNCE_MS) return;
+
+        commitCurrentBreakTime();
+        state.lastActionAtMs = Date.now();
+        if (state.soundEnabled) unlockAudio();
+        loadStep(state.currentStepIndex + 1, { startPaused: false, elapsedMs: 0 });
+      }
+
+      function computeSummaryTotals() {
+        let completed = 0;
+        let skipped = 0;
+        let totalActual = 0;
+        let totalTarget = 0;
+        let netDelta = 0;
+
+        for (let i = 0; i < state.history.length; i++) {
+          const e = state.history[i];
+          if (e.skipped) {
+            skipped += 1;
+          } else {
+            completed += 1;
+            totalActual += e.actualSec;
+            totalTarget += e.targetSec;
+            netDelta += e.deltaSec;
+          }
+        }
+        return { completed, skipped, totalActual, totalTarget, netDelta };
+      }
+
+      function recordCompletedSession(totals, completedNormally) {
+        if (totals.completed === 0) return;
+        const now = new Date();
+        const dateKey = toDateKey(now);
+        const weekKey = toDateKey(getMondayOfWeek(now));
+
+        state.planner.sessions.push({
+          id: makeUid('sess'),
+          dateKey,
+          weekKey,
+          timestamp: now.getTime(),
+          actualSec: totals.totalActual,
+          targetSec: totals.totalTarget,
+          netDelta: totals.netDelta,
+          stepsDone: totals.completed,
+          stepsTotal: state.schedule.length,
+          taskNames: state.sessionTasks.map((t) => t.name),
+          completedNormally
+        });
+        // Keep up to 300 recent sessions to stay lightweight
+        if (state.planner.sessions.length > 300) {
+          state.planner.sessions = state.planner.sessions.slice(-300);
+        }
+        saveAppData();
+      }
+
+      function openSummary(completedNormally) {
+        state.completedNormally = completedNormally;
+        const totals = computeSummaryTotals();
+        const totalPlanned = state.schedule.length;
+
+        // Automatically persist completed focus session into Planner & Review
+        recordCompletedSession(totals, completedNormally);
+
+        summaryTitle.textContent = completedNormally ? 'Session Complete' : 'Session Ended';
+        viewSummary.style.setProperty('--accent', completedNormally ? '#059669' : '#4f46e5');
+
+        statActual.textContent = formatTime(totals.totalActual);
+        statTarget.textContent = formatTime(totals.totalTarget);
+        statBalance.textContent = formatDelta(totals.netDelta);
+        applyTextTone(statBalance, totals.netDelta);
+
+        if (totals.netDelta > 0) statBalanceSub.textContent = 'ahead';
+        else if (totals.netDelta < 0) statBalanceSub.textContent = 'behind';
+        else statBalanceSub.textContent = 'on target';
+
+        statSteps.textContent = totals.skipped > 0
+          ? (totals.completed + ' / ' + totalPlanned + ' · ' + totals.skipped + ' skipped')
+          : (totals.completed + ' / ' + totalPlanned);
+
+        if (state.totalBreakSec > 0) {
+          restTotalLine.textContent = 'Total rest between sets: ' + formatTime(state.totalBreakSec) + ' (not counted in totals)';
+          restTotalLine.classList.remove('hidden');
+        } else {
+          restTotalLine.classList.add('hidden');
+        }
+
+        if (state.sessionTasks.length > 1) {
+          renderBreakdown();
+          breakdownSection.classList.remove('hidden');
+        } else {
+          breakdownSection.classList.add('hidden');
+        }
+
+        clearNode(summaryHistoryList);
+        let prevSet = 0;
+        for (let i = 0; i < state.history.length; i++) {
+          const entry = state.history[i];
+          if (state.totalSets > 1 && entry.setNumber !== prevSet) {
+            const divider = document.createElement('div');
+            divider.className = 'set-divider';
+            divider.textContent = 'Set ' + entry.setNumber;
+            summaryHistoryList.appendChild(divider);
+            prevSet = entry.setNumber;
+          }
+          summaryHistoryList.appendChild(buildHistoryRow(entry, false));
+        }
+
+        setPhase('summary');
+      }
+
+      function computeTaskBreakdown() {
+        const map = new Map();
+        state.sessionTasks.forEach((t) => {
+          map.set(t.id, { task: t, done: 0, skipped: 0, actual: 0, target: 0, delta: 0 });
+        });
+        state.history.forEach((e) => {
+          const s = map.get(e.taskId);
+          if (!s) return;
+          if (e.skipped) s.skipped += 1;
+          else {
+            s.done += 1;
+            s.actual += e.actualSec;
+            s.target += e.targetSec;
+            s.delta += e.deltaSec;
+          }
+        });
+        return state.sessionTasks.map((t) => map.get(t.id));
+      }
+
+      function renderBreakdown() {
+        clearNode(breakdownList);
+        computeTaskBreakdown().forEach((s) => {
+          const row = document.createElement('div');
+          row.className = 'breakdown-row';
+
+          const left = document.createElement('div');
+          left.className = 'breakdown-left';
+
+          const nameWrap = document.createElement('div');
+          nameWrap.className = 'breakdown-name-wrap';
+          nameWrap.appendChild(createDot(s.task.color, false));
+          const nameEl = document.createElement('span');
+          nameEl.className = 'breakdown-name';
+          nameEl.textContent = s.task.name;
+          nameWrap.appendChild(nameEl);
+
+          const countEl = document.createElement('div');
+          countEl.className = 'breakdown-count';
+          countEl.textContent = s.skipped > 0
+            ? (s.done + ' done · ' + s.skipped + ' skipped')
+            : (s.done + ' done');
+
+          left.appendChild(nameWrap);
+          left.appendChild(countEl);
+
+          const timeEl = document.createElement('span');
+          timeEl.className = 'breakdown-time';
+          timeEl.textContent = s.done > 0 ? (formatTime(s.actual) + ' / ' + formatTime(s.target)) : '—';
+
+          const badge = document.createElement('span');
+          if (s.done > 0) {
+            badge.className = 'pill ' + getPillTone(s.delta) + ' history-badge';
+            badge.textContent = formatDelta(s.delta);
+          } else {
+            badge.className = 'pill pill-skipped history-badge';
+            badge.textContent = '—';
+          }
+
+          row.appendChild(left);
+          row.appendChild(timeEl);
+          row.appendChild(badge);
+          breakdownList.appendChild(row);
+        });
+      }
+
+      function buildPlainTextSummary() {
+        const totals = computeSummaryTotals();
+        const heading = state.completedNormally ? 'Cadence – Session Complete' : 'Cadence – Session Ended';
+        const balanceWord = totals.netDelta > 0 ? 'ahead' : (totals.netDelta < 0 ? 'behind' : 'on target');
+        const lines = [
+          heading,
+          'Total Actual: ' + formatTime(totals.totalActual),
+          'Total Target: ' + formatTime(totals.totalTarget),
+          'Net Balance: ' + formatDelta(totals.netDelta) + ' (' + balanceWord + ')',
+          'Steps Done: ' + totals.completed + ' / ' + state.schedule.length +
+            (totals.skipped > 0 ? (' (' + totals.skipped + ' skipped)') : '')
+        ];
+        if (state.totalBreakSec > 0) {
+          lines.push('Rest Between Sets: ' + formatTime(state.totalBreakSec) + ' (not counted)');
+        }
+        if (state.sessionTasks.length > 1) {
+          lines.push('');
+          lines.push('By Task:');
+          computeTaskBreakdown().forEach((s) => {
+            const countPart = s.skipped > 0 ? (s.done + ' done, ' + s.skipped + ' skipped') : (s.done + ' done');
+            const timePart = s.done > 0
+              ? (formatTime(s.actual) + ' / ' + formatTime(s.target) + ', ' + formatDelta(s.delta))
+              : '—';
+            lines.push('- ' + s.task.name + ': ' + countPart + ' (' + timePart + ')');
+          });
+        }
+        return lines.join('\n');
+      }
+
+      function showCopiedFeedback() {
+        if (state.copyResetTimerId !== null) clearTimeout(state.copyResetTimerId);
+        btnCopy.textContent = 'Copied!';
+        state.copyResetTimerId = setTimeout(() => {
+          btnCopy.textContent = 'Copy Summary';
+          state.copyResetTimerId = null;
+        }, 1800);
+      }
+
+      function copySummary() {
+        const text = buildPlainTextSummary();
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          ta.style.pointerEvents = 'none';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showCopiedFeedback();
+        } catch (e) {}
+      }
+
+      function enterSetup() {
+        stopAllIntervals();
+        optSound.checked = state.soundEnabled;
+        setPhase('setup');
+        updateTargetSummary();
+      }
+
+      /* =====================================================================
+         Event Listeners
+         ===================================================================== */
+      // Global Header & Tabs
+      navTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      miniTimerBar.addEventListener('click', () => switchTab('timer'));
+      miniTimerBar.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.code === 'Space') {
+          e.preventDefault();
+          switchTab('timer');
+        }
+      });
+
+      themeToggleBtns.forEach((btn) => {
+        btn.addEventListener('click', () => { btn.blur(); toggleTheme(); });
+      });
+
+      muteToggleBtns.forEach((btn) => {
+        btn.addEventListener('click', () => { btn.blur(); toggleMute(); });
+      });
+
+      // Planner Events
+      btnPrevWeek.addEventListener('click', () => shiftWeek(-1));
+      btnThisWeek.addEventListener('click', jumpToCurrentWeek);
+      btnNextWeek.addEventListener('click', () => shiftWeek(1));
+      btnToggleWeekMode.addEventListener('click', () => {
+        state.showWeekOverview = !state.showWeekOverview;
+        renderPlanner();
+      });
+
+      btnSendDayTimer.addEventListener('click', () => importDayTasksToTimer(state.selectedDayKey));
+      dayItemForm.addEventListener('submit', handleDayItemSubmit);
+      dayItemCancel.addEventListener('click', cancelEditDayItem);
+
+      // Auto-fill duration when both Start and End times are set
+      const syncEndTimeDuration = () => {
+        const computed = computeDurationMinutes(dayItemStart.value, dayItemEnd.value);
+        if (computed && !dayItemDur.value) {
+          dayItemDur.placeholder = String(computed);
+        }
+      };
+      dayItemStart.addEventListener('change', syncEndTimeDuration);
+      dayItemEnd.addEventListener('change', syncEndTimeDuration);
+
+      goalForm.addEventListener('submit', handleGoalSubmit);
+      btnCarryGoals.addEventListener('click', carryUnfinishedGoalsToNextWeek);
+
+      weeklyNotesInput.addEventListener('input', () => {
+        ensureWeekData(state.selectedWeekKey).notes = weeklyNotesInput.value;
+        notesSavedIndicator.textContent = 'Saving…';
+        if (state.notesSaveTimerId !== null) clearTimeout(state.notesSaveTimerId);
+        state.notesSaveTimerId = setTimeout(() => {
+          saveAppData();
+          notesSavedIndicator.textContent = 'Saved';
+          state.notesSaveTimerId = null;
+        }, 300);
+      });
+
+      // Timer Events
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => applyPreset(btn.getAttribute('data-preset'), true));
+      });
+
+      btnImportToday.addEventListener('click', () => importDayTasksToTimer(toDateKey(new Date())));
+      btnAddTask.addEventListener('click', addTask);
+      inputCycles.addEventListener('input', () => { updateTargetSummary(); saveAppData(); });
+      inputSets.addEventListener('input', () => { updateTargetSummary(); saveAppData(); });
+      optPauseSets.addEventListener('change', saveAppData);
+      optSound.addEventListener('change', () => {
+        state.soundEnabled = optSound.checked;
+        updateMuteUI();
+        saveAppData();
+      });
+      optOvertimeChime.addEventListener('change', saveAppData);
+      setupForm.addEventListener('submit', handleSetupSubmit);
+
+      btnNext.addEventListener('click', () => { btnNext.blur(); advanceStep(false); });
+      btnPause.addEventListener('click', () => { btnPause.blur(); togglePause(); });
+      btnSkip.addEventListener('click', () => { btnSkip.blur(); advanceStep(true); });
+      btnUndo.addEventListener('click', () => { btnUndo.blur(); undoLastStep(); });
+      btnEnd.addEventListener('click', () => handleEndClick(btnEnd));
+
+      inputHandoff.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          inputHandoff.blur();
+        }
+      });
+
+      btnBeginSet.addEventListener('click', () => { btnBeginSet.blur(); beginNewSet(); });
+      btnBreakUndo.addEventListener('click', () => { btnBreakUndo.blur(); undoLastStep(); });
+      btnBreakEnd.addEventListener('click', () => handleEndClick(btnBreakEnd));
+
+      btnRestart.addEventListener('click', () => {
+        if (state.soundEnabled) unlockAudio();
+        startSession();
+      });
+      btnSettings.addEventListener('click', enterSetup);
+      btnCopy.addEventListener('click', copySummary);
+
+      // Review & Backup Events
+      btnReviewPrev.addEventListener('click', () => shiftWeek(-1));
+      btnReviewToday.addEventListener('click', jumpToCurrentWeek);
+      btnReviewNext.addEventListener('click', () => shiftWeek(1));
+
+      reflWins.addEventListener('input', () => {
+        ensureWeekData(state.selectedWeekKey).reflWins = reflWins.value;
+        saveAppData();
+      });
+
+      reflAdjust.addEventListener('input', () => {
+        ensureWeekData(state.selectedWeekKey).reflAdjust = reflAdjust.value;
+        saveAppData();
+      });
+
+      btnExportData.addEventListener('click', exportBackupJson);
+      btnImportData.addEventListener('click', () => inputImportFile.click());
+      inputImportFile.addEventListener('change', handleImportFile);
+
+      // Refresh timer & wake lock on tab visibility return
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          if (state.phase === 'running' || state.phase === 'paused') {
+            renderTimerTick();
+            if (state.phase === 'running') requestWakeLock();
+          } else if (state.phase === 'between_sets') {
+            updateBreakElapsed();
+          }
+        }
+      });
+
+      // Global Keyboard Shortcuts (Active only when on Timer tab & not typing in an input)
+      document.addEventListener('keydown', (e) => {
+        if (e.repeat || e.altKey) return;
+        if (state.activeTab !== 'timer') return;
+
+        const active = document.activeElement;
+        if (active) {
+          const tag = active.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active.isContentEditable) {
+            return;
+          }
+        }
+
+        const key = e.key.toLowerCase();
+        const isSpace = e.code === 'Space';
+        const isEnter = e.key === 'Enter';
+        const hasMod = e.ctrlKey || e.metaKey;
+
+        if (state.phase === 'running') {
+          if (hasMod && key === 'z') { e.preventDefault(); undoLastStep(); return; }
+          if (hasMod) return;
+          if (isSpace || isEnter) {
+            if (active && active.tagName === 'BUTTON' && active !== btnNext) return;
+            e.preventDefault();
+            advanceStep(false);
+          } else if (key === 'p') { e.preventDefault(); togglePause(); }
+          else if (key === 's') { e.preventDefault(); advanceStep(true); }
+          else if (key === 'z') { e.preventDefault(); undoLastStep(); }
+          else if (key === 'm') { e.preventDefault(); toggleMute(); }
+        } else if (state.phase === 'paused') {
+          if (hasMod && key === 'z') { e.preventDefault(); undoLastStep(); return; }
+          if (hasMod) return;
+          if (isSpace) {
+            if (active && active.tagName === 'BUTTON' && active !== btnPause) return;
+            e.preventDefault();
+            togglePause();
+          } else if (key === 'p') { e.preventDefault(); togglePause(); }
+          else if (key === 's') { e.preventDefault(); advanceStep(true); }
+          else if (key === 'z') { e.preventDefault(); undoLastStep(); }
+          else if (key === 'm') { e.preventDefault(); toggleMute(); }
+        } else if (state.phase === 'between_sets') {
+          if (hasMod && key === 'z') { e.preventDefault(); undoLastStep(); return; }
+          if (hasMod) return;
+          if (isSpace || isEnter) {
+            if (active && active.tagName === 'BUTTON' && active !== btnBeginSet) return;
+            e.preventDefault();
+            beginNewSet();
+          } else if (key === 'z') { e.preventDefault(); undoLastStep(); }
+          else if (key === 'm') { e.preventDefault(); toggleMute(); }
+        }
+      });
+
+      /* =====================================================================
+         Initial Boot: Open Current Week (Mon–Sun) Automatically
+         ===================================================================== */
+      const timerLoaded = loadAppData();
+      if (!timerLoaded) {
+        applyPreset('ab', false);
+      } else {
+        renderTaskList();
+        updateTargetSummary();
+      }
+
+      applyTheme();
+      updateMuteUI();
+      setPhase('setup');
+      switchTab('planner');
+    })();
+  </script>
+</body>
+</html>
